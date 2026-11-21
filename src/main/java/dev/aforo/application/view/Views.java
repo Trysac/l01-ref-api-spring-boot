@@ -1,11 +1,19 @@
 package dev.aforo.application.view;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import dev.aforo.application.Json;
 import dev.aforo.application.Wire;
+import dev.aforo.application.model.AuditEntryEntity;
+import dev.aforo.application.model.BookingEntity;
+import dev.aforo.application.model.CalendarTokenEntity;
 import dev.aforo.application.model.EventEntity;
 import dev.aforo.application.model.MembershipEntity;
 import dev.aforo.application.model.OrganizationEntity;
 import dev.aforo.application.model.UserEntity;
 import dev.aforo.application.model.VenueEntity;
+import dev.aforo.application.model.WebhookDeliveryEntity;
+import dev.aforo.application.model.WebhookSubscriptionEntity;
+import dev.aforo.domain.BookingStatus;
 import dev.aforo.domain.EventRules;
 import java.time.Instant;
 import java.util.List;
@@ -141,6 +149,93 @@ public final class Views {
         /** @return the availability ETag over (eventId, version, seatsTaken, waitlistTaken, status) */
         public String etag() {
             return Wire.etagOf("availability", eventId, version, seatsTaken, waitlistTaken, status);
+        }
+    }
+
+    /** {@code Booking}. */
+    public record Booking(UUID id, UUID orgId, UUID eventId, UUID userId, int seats, String status,
+                          Integer waitlistPosition, String createdAt, String updatedAt, String cancelledAt,
+                          String checkedInAt) {
+        /**
+         * @param b        entity
+         * @param position waitlist position (only for waitlisted bookings)
+         * @return view
+         */
+        public static Booking of(BookingEntity b, Integer position) {
+            return new Booking(b.getId(), b.getOrgId(), b.getEventId(), b.getUserId(), b.getSeats(),
+                    b.getStatus().wire(), b.getStatus() == BookingStatus.WAITLISTED ? position : null,
+                    Wire.time(b.getCreatedAt()), Wire.time(b.getUpdatedAt()), Wire.time(b.getCancelledAt()),
+                    Wire.time(b.getCheckedInAt()));
+        }
+    }
+
+    /** {@code WebhookSubscription}. */
+    public record Webhook(UUID id, UUID orgId, String url, List<String> events, String description, boolean active,
+                          int version, String createdAt) {
+        /**
+         * @param w entity
+         * @return view (never the secret)
+         */
+        public static Webhook of(WebhookSubscriptionEntity w) {
+            return new Webhook(w.getId(), w.getOrgId(), w.getUrl(), w.eventTypes(), w.getDescription(), w.isActive(),
+                    w.getVersion(), Wire.time(w.getCreatedAt()));
+        }
+    }
+
+    /** {@code WebhookSubscriptionCreated}: the only representation with the secret. */
+    public record WebhookCreated(UUID id, UUID orgId, String url, List<String> events, String description,
+                                 boolean active, int version, String createdAt, String secret) {
+        /**
+         * @param w      view
+         * @param secret clear signing secret
+         * @return view
+         */
+        public static WebhookCreated of(Webhook w, String secret) {
+            return new WebhookCreated(w.id(), w.orgId(), w.url(), w.events(), w.description(), w.active(), w.version(),
+                    w.createdAt(), secret);
+        }
+    }
+
+    /** {@code WebhookDelivery}. */
+    public record Delivery(UUID id, UUID webhookId, String eventType, UUID payloadId, String status, int attempts,
+                           Integer responseStatus, String lastAttemptAt, String nextAttemptAt, String createdAt) {
+        /**
+         * @param d entity
+         * @return view
+         */
+        public static Delivery of(WebhookDeliveryEntity d) {
+            return new Delivery(d.getId(), d.getWebhookId(), d.getEventType(), d.getPayloadId(), d.getStatus(),
+                    d.getAttempts(), d.getResponseStatus(), Wire.time(d.getLastAttemptAt()),
+                    Wire.time(d.getNextAttemptAt()), Wire.time(d.getCreatedAt()));
+        }
+    }
+
+    /** {@code AuditEntry}. */
+    public record AuditEntry(UUID id, String at, UUID actorId, String action, String resourceType, UUID resourceId,
+                             JsonNode patch, String traceId) {
+        /**
+         * @param a entity
+         * @return view
+         */
+        public static AuditEntry of(AuditEntryEntity a) {
+            return new AuditEntry(a.getId(), Wire.time(a.getAt()), a.getActorId(), a.getAction(), a.getResourceType(),
+                    a.getResourceId(), Json.parse(a.getPatch()), a.getTraceId());
+        }
+    }
+
+    /** {@code CalendarToken}. */
+    public record CalendarToken(UUID id, String token, String url, String createdAt) {
+    }
+
+    /** Audit representation of a calendar token (the token value is a credential, never audited). */
+    public record CalendarTokenRecord(UUID id, UUID orgId, String createdAt, String revokedAt) {
+        /**
+         * @param t entity
+         * @return representation
+         */
+        public static CalendarTokenRecord of(CalendarTokenEntity t) {
+            return new CalendarTokenRecord(t.getId(), t.getOrgId(), Wire.time(t.getCreatedAt()),
+                    Wire.time(t.getRevokedAt()));
         }
     }
 

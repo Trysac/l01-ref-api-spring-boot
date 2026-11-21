@@ -10,6 +10,8 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.Map;
 import java.util.Objects;
+import java.util.StringJoiner;
+import java.util.TreeMap;
 
 /**
  * The one JSON mapper of the application: responses, audit representations and recorded
@@ -32,6 +34,44 @@ public final class Json {
      */
     public static JsonNode tree(Object value) {
         return MAPPER.valueToTree(value);
+    }
+
+    /**
+     * @param text JSON text
+     * @return its tree
+     */
+    public static JsonNode parse(String text) {
+        try {
+            return MAPPER.readTree(text);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * Canonical JSON (object members sorted by name, no insignificant whitespace), used to
+     * compare idempotent request bodies (RN-05).
+     *
+     * @param node any JSON value
+     * @return canonical text
+     */
+    public static String canonical(JsonNode node) {
+        if (node.isObject()) {
+            TreeMap<String, JsonNode> sorted = new TreeMap<>();
+            node.properties().forEach(e -> sorted.put(e.getKey(), e.getValue()));
+            StringJoiner members = new StringJoiner(",", "{", "}");
+            sorted.forEach((k, v) -> members.add(JsonNodeFactory.instance.textNode(k) + ":" + canonical(v)));
+            return members.toString();
+        }
+        if (node.isArray()) {
+            StringJoiner items = new StringJoiner(",", "[", "]");
+            node.forEach(item -> items.add(canonical(item)));
+            return items.toString();
+        }
+        if (node.isNumber()) {
+            return node.decimalValue().stripTrailingZeros().toPlainString();
+        }
+        return node.toString();
     }
 
     /**

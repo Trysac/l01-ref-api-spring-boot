@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.PessimisticLockingFailureException;
@@ -61,6 +62,20 @@ public class ApiExceptionHandler {
     public void method(HttpRequestMethodNotSupportedException e, HttpServletRequest request,
                        HttpServletResponse response) throws IOException {
         problems.write(request, response, ProblemCode.METHOD_NOT_ALLOWED, null, List.of());
+    }
+
+    /**
+     * A query string the container cannot parse is a malformed request.
+     *
+     * @param e        failure
+     * @param request  request
+     * @param response response
+     * @throws IOException on write failure
+     */
+    @ExceptionHandler(InvalidParameterException.class)
+    public void badQuery(InvalidParameterException e, HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        problems.write(request, response, ProblemCode.MALFORMED_REQUEST, null, List.of());
     }
 
     /**

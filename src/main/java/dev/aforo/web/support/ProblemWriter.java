@@ -62,6 +62,28 @@ public class ProblemWriter {
      */
     public void write(HttpServletRequest request, HttpServletResponse response, ProblemCode problem, String detail,
                       List<FieldError> errors) throws IOException {
+        byte[] bytes = render(request, problem, detail, errors);
+        response.setStatus(problem.status());
+        response.setContentType(PROBLEM_JSON);
+        response.setHeader("Content-Language", RequestContext.language(request));
+        if (problem.status() == 401) {
+            response.setHeader("WWW-Authenticate", "Bearer");
+        }
+        response.setContentLength(bytes.length);
+        response.getOutputStream().write(bytes);
+        response.flushBuffer();
+    }
+
+    /**
+     * Renders a problem body without writing it (recorded idempotent 409s, RN-05).
+     *
+     * @param request request
+     * @param problem problem
+     * @param detail  detail or null
+     * @param errors  field errors
+     * @return JSON bytes
+     */
+    public byte[] render(HttpServletRequest request, ProblemCode problem, String detail, List<FieldError> errors) {
         String language = RequestContext.language(request);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("type", typeBase + problem.code());
@@ -80,15 +102,6 @@ public class ProblemWriter {
             body.put("errors", list);
         }
         body.put("traceId", RequestContext.traceId(request));
-        byte[] bytes = Json.bytes(body);
-        response.setStatus(problem.status());
-        response.setContentType(PROBLEM_JSON);
-        response.setHeader("Content-Language", language);
-        if (problem.status() == 401) {
-            response.setHeader("WWW-Authenticate", "Bearer");
-        }
-        response.setContentLength(bytes.length);
-        response.getOutputStream().write(bytes);
-        response.flushBuffer();
+        return Json.bytes(body);
     }
 }

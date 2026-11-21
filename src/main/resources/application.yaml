@@ -10,7 +10,7 @@ spring:
       enabled: true
   # Local-lite: H2 in memory in PostgreSQL mode, same Flyway schema as PostgreSQL 18.
   datasource:
-    url: jdbc:h2:mem:aforo;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:aforo;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=30000
     username: sa
     password: ""
     hikari:
@@ -31,6 +31,9 @@ spring:
   web:
     resources:
       add-mappings: false
+  servlet:
+    multipart:
+      enabled: false
   mvc:
     problemdetails:
       enabled: false

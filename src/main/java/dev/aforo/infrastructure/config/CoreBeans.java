@@ -1,5 +1,6 @@
 package dev.aforo.infrastructure.config;
 
+import dev.aforo.application.CalendarTokens;
 import dev.aforo.application.Cursors;
 import dev.aforo.application.port.BusinessClock;
 import java.security.MessageDigest;
@@ -79,6 +80,11 @@ public class CoreBeans {
     @Bean
     Cursors cursors(KeyMaterial keys) {
         return new Cursors(keys.derive("cursor"));
+    }
+
+    @Bean
+    CalendarTokens calendarTokens(KeyMaterial keys) {
+        return new CalendarTokens(keys.derive("calendar"));
     }
 
     /**

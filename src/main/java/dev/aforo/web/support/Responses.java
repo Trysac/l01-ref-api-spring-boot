@@ -64,6 +64,14 @@ public final class Responses {
                 .contentType(MediaType.APPLICATION_JSON).body(Json.bytes(body));
     }
 
+    /**
+     * @param body body
+     * @return 202 with JSON
+     */
+    public static ResponseEntity<byte[]> accepted(Object body) {
+        return ResponseEntity.accepted().contentType(MediaType.APPLICATION_JSON).body(Json.bytes(body));
+    }
+
     /** @return 204 */
     public static ResponseEntity<byte[]> noContent() {
         return ResponseEntity.noContent().build();
