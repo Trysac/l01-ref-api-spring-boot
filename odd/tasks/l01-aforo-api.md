@@ -1,0 +1,39 @@
+# L01 Aforo API in Java / Spring Boot
+
+Objective: Implement the full Aforo contract 1.0.0 in Java 25 / Spring Boot 4 with pessimistic row locking, green on the shared conformance suite.
+Branch: `main`
+Delivery: direct merge to main after local `make ci` (protocol §2.1, no pull requests)
+Runner: `make ci`
+
+## Specs
+Sources: `00a/01-planificacion/27b-portafolio-fichas/L01-ref-api-spring-boot.md` (piece), `R1-comun.md` (family), contract `r1-aforo-spec` tag `v1.0.0` (`contract/openapi.yaml`, `docs/spec.md`). Quoted verbatim where marked.
+- S1 Repo per protocol §2 and wave 2 §2.3: `l01-ref-api-spring-boot`, MIT, private until §9; ports `20100–20199`.
+- S2 Stack (verbatim): "Java 25 LTS · Spring Boot 4.0.x · Spring Security · Spring Data JPA/Hibernate 7 · PostgreSQL 18 · Flyway · Gradle 9" (latest stable wins: Spring Boot 4.2.0, Gradle 9.7.1; ADR).
+- S3 Scope (verbatim): "Todas las operaciones y reglas RN-01…RN-14 de la común, sin recortes; outbox y despachador de webhooks en el mismo proceso con `@Scheduled` y bloqueo `SKIP LOCKED`; exportación CSV e iCal; OpenTelemetry (agente Java o starter de Spring); `/metrics` con Micrometer + Prometheus".
+- S4 Concurrency (verbatim): "estrategia de concurrencia **pesimista**: `SELECT … FOR UPDATE` sobre la fila del evento", promotion FIFO in the same transaction.
+- S5 Virtual threads: "`spring.threads.virtual.enabled=true`".
+- S6 Data model: PostgreSQL 18, schema `aforo`, Flyway `V1__init.sql…`, partial unique index `(event_id, user_id) WHERE status IN ('confirmed','waitlisted')` (RN-02 in the database); JPA entities as classes, DTOs as records.
+- S7 Errors with Spring `ProblemDetail` mapped to `problems.yaml`; ETag/If-Match; idempotency stored in the same transaction as the booking.
+- S8 Layers `dev.aforo.{web,application,domain,infrastructure}` verified by ArchUnit (domain without Spring, web without JPA).
+- S9 Tests (verbatim): "prueba de carrera propia con `ExecutorService` de virtual threads (500 hilos)"; JaCoCo ≥ 85 %.
+- S10 Security: JWT ES256 own keys with JWKS, argon2id with the family parameters, tenant evaluator answering 404 for foreign resources.
+- S11 Conformance (family §6): "100 % de Hurl, 0 fallos de Schemathesis, invariantes de carrera exactas, ZAP sin High, cobertura propia de líneas ≥ 85 %".
+- S12 Pilot (verbatim): "abre issues en `r1-aforo-spec` por cada ambigüedad encontrada".
+- S13 Manifest `aforo.impl.yaml` (r1-impl.v1), README EN/ES, ADRs: "Bloqueo pesimista frente a optimista", "Contrato primero con openapi-generator", "JVM frente a nativo".
+- S14 Protocol obligations: devlog v1, seguimiento-v2, `portfolio.yaml`, local gates, §9.
+
+## Tasks
+| ID | Task | Specs | Route | Status | Commit |
+|---|---|---|---|---|---|
+| T1 | Bootstrap repo, Gradle, tracking, devlog, ci runner, pinned spec checkout | S1, S2, S14 | inline | in-progress | |
+| T2 | Foundation: schema, entities, seed loader, clock, errors, test mode, health | S3, S6, S7, S8 | delegated | pending | |
+| T3 | Auth: register, login, refresh rotation, JWKS, argon2id, rate limits | S10 | delegated | pending | |
+| T4 | Orgs, members, venues, events with ETag and RBAC | S3, S7, S10 | delegated | pending | |
+| T5 | Bookings: FOR UPDATE, idempotency, waitlist, promotion, check-in, CSV | S3, S4, S9 | delegated | pending | |
+| T6 | Outbox and webhooks (SKIP LOCKED), audit, iCal, metrics | S3 | delegated | pending | |
+| T7 | Conformance green (fast and full) and spec issues | S11, S12 | inline | pending | |
+| T8 | README EN/ES, ADRs, manifest, reviews, release | S13, S14 | inline | pending | |
+
+## Log
+- L1 (2026-11-20) Request (portfolio manager, relaying Miguel's decision), verbatim: "Siguiente en tu línea: L01 · Aforo API · Java / Spring Boot (piloto R1). Trabaja en una carpeta y un repo nuevos, sin tocar r1-aforo-spec salvo para leerlo como contrato. [...] Mismas reglas: autonomía total, sin Docker (Postgres real va a docker-phase), devlog nuevo desde el primer minuto, merge directo a main con validación local, Gradle con --max-workers=2 --no-daemon. Avísame al crear el repo y al cumplir el §9."
+- L2 (2026-11-20) Toolchain: JDK Corretto 25.0.3 already in `~/.jdks` (used through JAVA_HOME and `org.gradle.java.installations.paths`, nothing installed globally); Gradle 9.7.1 from the local wrapper cache; spec consumed from a local clone pinned to `v1.0.0` in `.aforo-spec/` (git-ignored), so r1-aforo-spec is only read.

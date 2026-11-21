@@ -1,0 +1,23 @@
+# Aforo implementation manifest (schema r1-impl.v1, r1-aforo-spec contract/schemas/r1-impl.v1.json).
+schema: r1-impl.v1
+id: L01
+repo: l01-ref-api-spring-boot
+kind: api
+conformsTo: 1.x
+stack:
+  language: { name: java, version: "25.0.3" }
+  framework: { name: spring-boot, version: 4.2.0 }
+  libraries:
+    - { name: gradle, version: 9.7.1 }
+database: { name: postgresql, version: "18" }
+concurrencyStrategy:
+  name: row-lock-select-for-update
+  adr: docs/adr/0001-pessimistic-row-lock.md
+  notes: "SELECT ... FOR UPDATE on the event row; FIFO promotion in the same transaction"
+commands:
+  up: docker compose up -d --wait
+  seed: make run
+  test: make test
+  conformance: make e2e
+  bench: make load
+port: 8080

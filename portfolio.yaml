@@ -1,0 +1,41 @@
+# Manifest for the Portfolio Hub (doc 06 §6.1, mesh block §6 bis).
+schemaVersion: 1
+id: l01-ref-api-spring-boot
+title: Aforo API · Spring Boot
+tagline: Capacity booking API in Spring Boot 4 that never oversells
+type: application
+domains: [api-design, concurrency, reference-architecture]
+status: prototype
+featured: false
+period: { start: '2026-11', end: null }
+role: Architect and sole engineer
+stack: [java, spring-boot, postgresql, flyway, archunit]
+links:
+  repo: https://github.com/Trysac/l01-ref-api-spring-boot
+  demo: null
+  video: null
+  caseStudy: hub
+problem: 'Booking systems oversell under concurrency; the Aforo suite fires 300 simultaneous clients at a 50-seat event.'
+outcomes:
+  - 'Pending evidence: conformance results in evidence/.'
+evidence: []
+highlights: []
+visibility: public
+draft: true
+commercial:
+  name: Aforo API Spring Boot
+  nameValidated: false
+  elevatorPitch: 'A Spring Boot 4 implementation of the Aforo contract that keeps an exact seat count with a pessimistic row lock while 300 clients book at once.'
+  proofs:
+    - 'Aforo conformance suite report in evidence/'
+  audience: 'Java backend leads and technical due diligence clients'
+  differentiator: 'Unlike tutorial CRUDs, it is graded by an external black-box suite including a concurrency race'
+  hook: 'Can a Spring Boot service take 300 simultaneous bookings for 50 seats without overselling?'
+  keywords: [spring-boot, java, concurrency, postgresql, conformance]
+mesh:
+  provides: [aforo-api-java]
+  consumes: [aforo-contract, aforo-conformance-suite]
+  keys: []
+  resources: []
+  tech: auto
+  related: [r1-aforo-spec]

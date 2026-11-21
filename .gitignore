@@ -1,0 +1,13 @@
+.gradle/
+build/
+*.class
+.idea/
+*.iml
+out/
+reports/
+evidence/local/
+.env
+*.pem
+node_modules/
+__pycache__/
+.aforo-spec/
