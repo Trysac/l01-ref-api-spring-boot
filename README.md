@@ -1,6 +1,6 @@
 # Aforo API · Java / Spring Boot
 
-[Español](README.es.md) · [Contract (r1-aforo-spec 1.0.0)](https://github.com/Trysac/r1-aforo-spec) ·
+[Español](README.es.md) · [Contract (r1-aforo-spec 1.1.0)](https://github.com/Trysac/r1-aforo-spec) ·
 [Decisions](docs/adr/) · [Development report](docs/development-report.md)
 
 The **pilot implementation** of Aforo, a capacity-booking API (talks, workshops, rooms,
@@ -12,14 +12,14 @@ pessimistic lock on the event row.
 ## Scoreboard result
 
 <!-- metrics:start -->
-| Check (Aforo conformance suite 1.0.0, local-lite, `evidence/2026-11-21/`) | Result |
+| Check (Aforo conformance suite 1.1.0, local-lite, `evidence/2026-11-21/`) | Result |
 |---|---|
-| Hurl acceptance | 54/54 files, 1,417 assertions |
+| Hurl acceptance | 59/59 files, 1,468 assertions |
 | Race (300 clients, 50 seats, waitlist) | exact: 50 confirmed, 25 waitlisted, 225 `event-full` |
 | Schemathesis (500 examples per operation) | 0 failures |
 | Security layer (roles, tenants, JWT forgeries, rate limits, CSV, test mode) | 135/135 |
-| Webhooks · Newman | 5/5 · 98/98 |
-| Own tests · line coverage | 125 tests · 94.0 % (JaCoCo, gate 85 %) |
+| Webhooks · Newman | 6/6 · 98/98 |
+| Own tests · line coverage | 134 tests · 94.2 % (JaCoCo, gate 85 %) |
 | In-repo race (500 virtual threads) | exact 50 / 25 / 425 |
 | OWASP ZAP · PostgreSQL 18 run | pending the Docker phase |
 <!-- metrics:end -->
@@ -27,7 +27,7 @@ pessimistic lock on the event row.
 ## Start in 3 commands
 
 ```bash
-make setup     # Gradle deps, pinned spec checkout (.aforo-spec at v1.0.0), pre-push hook
+make setup     # Gradle deps, pinned spec checkout (.aforo-spec at v1.1.0), pre-push hook
 make run       # API in test mode on 127.0.0.1:20180 (fixed clock, seeded H2)
 make e2e       # the full Aforo conformance suite against a fresh jar
 ```

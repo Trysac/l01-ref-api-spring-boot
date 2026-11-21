@@ -1,6 +1,6 @@
 # Aforo API · Java / Spring Boot
 
-[English](README.md) · [Contrato (r1-aforo-spec 1.0.0)](https://github.com/Trysac/r1-aforo-spec) ·
+[English](README.md) · [Contrato (r1-aforo-spec 1.1.0)](https://github.com/Trysac/r1-aforo-spec) ·
 [Decisiones](docs/adr/) · [Informe de desarrollo](docs/development-report.md)
 
 La **implementación piloto** de Aforo, una API de reservas con cupo (charlas, talleres,
@@ -12,14 +12,14 @@ se toma con un bloqueo pesimista sobre la fila del evento.
 ## Resultado en el marcador
 
 <!-- metrics:start -->
-| Comprobación (suite de conformidad Aforo 1.0.0, local-lite, `evidence/2026-11-21/`) | Resultado |
+| Comprobación (suite de conformidad Aforo 1.1.0, local-lite, `evidence/2026-11-21/`) | Resultado |
 |---|---|
-| Aceptación Hurl | 54/54 archivos, 1.417 aserciones |
+| Aceptación Hurl | 59/59 archivos, 1.468 aserciones |
 | Carrera (300 clientes, 50 plazas, lista de espera) | exacta: 50 confirmadas, 25 en espera, 225 `event-full` |
 | Schemathesis (500 ejemplos por operación) | 0 fallos |
 | Capa de seguridad (roles, inquilinos, JWT falsificados, límites, CSV, modo prueba) | 135/135 |
-| Webhooks · Newman | 5/5 · 98/98 |
-| Pruebas propias · cobertura de líneas | 125 pruebas · 94,0 % (JaCoCo, umbral 85 %) |
+| Webhooks · Newman | 6/6 · 98/98 |
+| Pruebas propias · cobertura de líneas | 134 pruebas · 94,2 % (JaCoCo, umbral 85 %) |
 | Carrera propia (500 hilos virtuales) | exacta 50 / 25 / 425 |
 | OWASP ZAP · corrida en PostgreSQL 18 | pendientes de la fase Docker |
 <!-- metrics:end -->
@@ -27,7 +27,7 @@ se toma con un bloqueo pesimista sobre la fila del evento.
 ## Inicio en 3 comandos
 
 ```bash
-make setup     # dependencias, checkout fijado de la spec (.aforo-spec en v1.0.0), hook pre-push
+make setup     # dependencias, checkout fijado de la spec (.aforo-spec en v1.1.0), hook pre-push
 make run       # API en modo prueba en 127.0.0.1:20180 (reloj fijo, H2 con semilla)
 make e2e       # suite de conformidad completa contra un jar recién construido
 ```

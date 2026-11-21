@@ -21,6 +21,11 @@ Follows the Aforo contract 1.1.0 (`r1-aforo-spec` tag `v1.1.0`, spec issues #7 a
 - #7: a `PATCH` of an event, venue or member that changes no field already kept `version`
   and the ETag, wrote no audit entry and emitted no webhook (`Spec11ApiTest`).
 
+### Verified
+- Aforo conformance suite 1.1.0, full profile on 790c7d5: 350/350 (Hurl 59/59, security 135,
+  webhooks 6, race 5, Schemathesis 47 operations with 0 failures, Newman 98).
+- 134 own tests, 94.2 % line coverage (gate 85 %); `make ci` green (386 checks).
+
 ## [1.0.0] — 2026-11-21
 
 First release of the Aforo API in Java 25 / Spring Boot 4.2, the R1 pilot. Conforms to the
