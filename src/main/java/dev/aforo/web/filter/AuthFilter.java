@@ -24,6 +24,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * {@code /api/v1} route except register, login, refresh and the iCal feed needs a valid ES256
  * access token ({@code 401} with {@code WWW-Authenticate: Bearer}); authenticated requests count
  * against the {@code user} policy and the three public auth routes against their per-IP policy.
+ * {@code addMember} also counts against {@code invite} right after {@code user} (spec 2.0, RN-15),
+ * so every request counts whatever its outcome; both policies are listed in the headers.
  */
 public class AuthFilter extends OncePerRequestFilter {
 
@@ -32,6 +34,7 @@ public class AuthFilter extends OncePerRequestFilter {
             "/api/v1/auth/register", "register",
             "/api/v1/auth/refresh", "refresh");
     private static final String CALENDAR = "/api/v1/orgs/{orgId}/calendar.ics";
+    private static final String ADD_MEMBER = "/api/v1/orgs/{orgId}/members";
 
     private final Authenticator authenticator;
     private final RateLimiter limiter;
@@ -76,7 +79,12 @@ public class AuthFilter extends OncePerRequestFilter {
             problems.write(request, response, ProblemCode.UNAUTHORIZED, null, List.of());
             return;
         }
-        if (!limit(request, response, "user", subject.get().toString())) {
+        String user = subject.get().toString();
+        RateLimiter.Decision decision = limiter.hit("user", user);
+        List<RateLimiter.Decision> decisions = decision.allowed() && route.template().equals(ADD_MEMBER)
+                && "POST".equals(request.getMethod()) ? List.of(decision, limiter.hit("invite", user))
+                : List.of(decision);
+        if (!limit(request, response, decisions)) {
             return;
         }
         request.setAttribute(RequestContext.CALLER, new Caller(subject.get(), RequestContext.traceId(request)));
@@ -85,15 +93,22 @@ public class AuthFilter extends OncePerRequestFilter {
 
     private boolean limit(HttpServletRequest request, HttpServletResponse response, String policy, String key)
             throws IOException {
-        RateLimiter.Decision decision = limiter.hit(policy, key);
-        response.setHeader("RateLimit-Policy", "\"%s\";q=%d;w=%d".formatted(policy, decision.quota(),
-                decision.windowSeconds()));
-        response.setHeader("RateLimit", "\"%s\";r=%d;t=%d".formatted(policy, decision.remaining(),
-                decision.resetSeconds()));
-        if (!decision.allowed()) {
-            response.setHeader("Retry-After", Integer.toString(decision.resetSeconds()));
-            problems.write(request, response, ProblemCode.RATE_LIMITED, null, List.of());
-            return false;
+        return limit(request, response, List.of(limiter.hit(policy, key)));
+    }
+
+    /** Sets the RateLimit headers of every counted policy (structured lists) and answers 429 for the first exceeded. */
+    private boolean limit(HttpServletRequest request, HttpServletResponse response,
+                          List<RateLimiter.Decision> decisions) throws IOException {
+        response.setHeader("RateLimit-Policy", String.join(", ", decisions.stream()
+                .map(d -> "\"%s\";q=%d;w=%d".formatted(d.policy(), d.quota(), d.windowSeconds())).toList()));
+        response.setHeader("RateLimit", String.join(", ", decisions.stream()
+                .map(d -> "\"%s\";r=%d;t=%d".formatted(d.policy(), d.remaining(), d.resetSeconds())).toList()));
+        for (RateLimiter.Decision decision : decisions) {
+            if (!decision.allowed()) {
+                response.setHeader("Retry-After", Integer.toString(decision.resetSeconds()));
+                problems.write(request, response, ProblemCode.RATE_LIMITED, null, List.of());
+                return false;
+            }
         }
         return true;
     }

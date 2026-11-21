@@ -28,6 +28,10 @@ in code, and by the partial unique index on PostgreSQL.
   held during the transaction, so it must stay short (no remote calls: webhooks go through the
   outbox). Under 300 virtual threads the bottleneck is the connection pool (Hikari 20).
 - The `version` column feeds ETags and `If-Match`; it is not used for optimistic locking.
+- The same strategy covers the invitations of contract 2.0.0 (RN-15): `addMember` locks the
+  organization row, so concurrent invites of one email share one pending invitation;
+  accepting and revoking lock the invitation row, so concurrent accepts create one
+  membership and concurrent revokes write one audit entry (like the calendar-token revoke).
 
 ## Validation
 The race layer of the conformance suite (RACE-01..05) and an in-repo race test with 500

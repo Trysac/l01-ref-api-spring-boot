@@ -65,8 +65,9 @@ public class CalendarService {
 
     /**
      * Revokes a token (tokens are immutable: no If-Match). Idempotent (RN-13, spec 1.1 #16): an
-     * already revoked token answers 204 with no second audit entry; an unknown token, one of
-     * another organization or one of another user is 404.
+     * already revoked token answers 204 with no second audit entry; an unknown token or one of
+     * another organization is 404. Tokens belong to the organization, so any owner revokes any of
+     * them (spec 2.0.0 erratum to #16). The row lock makes concurrent revokes audit once.
      *
      * @param caller  caller
      * @param orgId   raw organization id
@@ -78,9 +79,6 @@ public class CalendarService {
         CalendarTokenEntity token = tokens.lockByIdAndOrgId(TenantAccess.id(tokenId), tenant.orgId())
                 .orElseThrow(TenantAccess::notFound);
         tenant.requireOwner();
-        if (!caller.userId().equals(token.getCreatedBy())) {
-            throw TenantAccess.notFound();
-        }
         if (token.getRevokedAt() != null) {
             return;
         }

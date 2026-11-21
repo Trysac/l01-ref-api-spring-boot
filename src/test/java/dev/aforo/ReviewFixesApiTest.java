@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import dev.aforo.application.ApiException;
 import dev.aforo.application.Caller;
 import dev.aforo.application.Json;
-import dev.aforo.application.MemberService;
+import dev.aforo.application.InvitationService;
 import dev.aforo.application.Payload;
 import dev.aforo.application.ProblemCode;
 import dev.aforo.application.model.AuditEntryEntity;
@@ -29,7 +29,7 @@ class ReviewFixesApiTest extends ApiTestSupport {
     private AuditEntryRepository audit;
 
     @Autowired
-    private MemberService members;
+    private InvitationService invitations;
 
     @Autowired
     private SchemaValidator schemas;
@@ -59,21 +59,42 @@ class ReviewFixesApiTest extends ApiTestSupport {
     }
 
     @Test
-    void concurrentAddsOfOneMemberAnswerMemberExists() throws Exception {
+    void concurrentInvitesOfOneEmailShareOnePendingInvitation() throws Exception {
         Caller ava = new Caller(UUID.fromString(AVA_ID), "0".repeat(32));
+        List<String> outcomes = race(8, () -> invitations.invite(ava, NORTHWIND, Payload.of(
+                "{\"email\":\"lucia@aforo.example\",\"role\":\"member\"}".getBytes(), schemas)).id().toString());
+        assertThat(outcomes).hasSize(8).containsOnly(outcomes.get(0));
+        assertThat(audit.findAll()).extracting(AuditEntryEntity::getAction).containsOnlyOnce("invitation.create");
+    }
+
+    @Test
+    void concurrentAcceptsOfOneInvitationCreateOneMembership() throws Exception {
+        Caller ava = new Caller(UUID.fromString(AVA_ID), "0".repeat(32));
+        UUID id = invitations.invite(ava, NORTHWIND, Payload.of(
+                "{\"email\":\"lucia@aforo.example\",\"role\":\"member\"}".getBytes(), schemas)).id();
+        Caller lucia = new Caller(UUID.fromString(LUCIA_ID), "1".repeat(32));
+        List<String> outcomes = race(8, () -> {
+            try {
+                invitations.accept(lucia, id.toString());
+                return "created";
+            } catch (ApiException e) {
+                return e.problem().code();
+            }
+        });
+        assertThat(outcomes).isSubsetOf("created", ProblemCode.NOT_FOUND.code(), ProblemCode.MEMBER_EXISTS.code());
+        assertThat(outcomes.stream().filter("created"::equals)).hasSize(1);
+        assertThat(audit.findAll()).extracting(AuditEntryEntity::getAction).containsOnlyOnce("invitation.accept")
+                .containsOnlyOnce("membership.create");
+    }
+
+    private static List<String> race(int n, java.util.concurrent.Callable<String> task) throws Exception {
         CountDownLatch start = new CountDownLatch(1);
         List<Future<String>> results = new ArrayList<>();
         try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
-            for (int i = 0; i < 8; i++) {
+            for (int i = 0; i < n; i++) {
                 results.add(pool.submit(() -> {
                     start.await();
-                    try {
-                        members.add(ava, NORTHWIND, Payload.of(
-                                "{\"email\":\"lucia@aforo.example\",\"role\":\"member\"}".getBytes(), schemas));
-                        return "created";
-                    } catch (ApiException e) {
-                        return e.problem().code();
-                    }
+                    return task.call();
                 }));
             }
             start.countDown();
@@ -81,8 +102,7 @@ class ReviewFixesApiTest extends ApiTestSupport {
             for (Future<String> f : results) {
                 outcomes.add(f.get());
             }
-            assertThat(outcomes).containsOnly("created", ProblemCode.MEMBER_EXISTS.code());
-            assertThat(outcomes.stream().filter("created"::equals)).hasSize(1);
+            return outcomes;
         }
     }
 
@@ -101,7 +121,7 @@ class ReviewFixesApiTest extends ApiTestSupport {
     void readinessReportsVersionAndMigrations() {
         JsonNode checks = get("/readyz", null).json().path("checks");
         assertThat(checks.path("migrations").asText()).isEqualTo("ok");
-        assertThat(checks.path("schemaVersion").asText()).isEqualTo("4");
-        assertThat(checks.path("version").asText()).isEqualTo("1.0.1");
+        assertThat(checks.path("schemaVersion").asText()).isEqualTo("5");
+        assertThat(checks.path("version").asText()).isEqualTo("1.1.0");
     }
 }

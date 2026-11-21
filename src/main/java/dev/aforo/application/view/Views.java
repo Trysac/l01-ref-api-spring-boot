@@ -7,6 +7,7 @@ import dev.aforo.application.model.AuditEntryEntity;
 import dev.aforo.application.model.BookingEntity;
 import dev.aforo.application.model.CalendarTokenEntity;
 import dev.aforo.application.model.EventEntity;
+import dev.aforo.application.model.InvitationEntity;
 import dev.aforo.application.model.MembershipEntity;
 import dev.aforo.application.model.OrganizationEntity;
 import dev.aforo.application.model.UserEntity;
@@ -83,6 +84,35 @@ public final class Views {
         public static Membership of(MembershipEntity m, UserEntity user) {
             return new Membership(m.getOrgId(), m.getUserId(), m.getRole().wire(), user.getDisplayName(),
                     user.getEmail(), m.getVersion(), Wire.time(m.getCreatedAt()));
+        }
+    }
+
+    /** {@code Invitation} (RN-15): nothing in it depends on whether the email has an account. */
+    public record Invitation(UUID id, UUID orgId, String email, String role, String status, String createdAt,
+                             String expiresAt) {
+        /**
+         * @param i   entity
+         * @param now business clock (for the derived {@code expired} status)
+         * @return view
+         */
+        public static Invitation of(InvitationEntity i, Instant now) {
+            return new Invitation(i.getId(), i.getOrgId(), i.getEmail(), i.getRole().wire(), i.wireStatus(now),
+                    Wire.time(i.getCreatedAt()), Wire.time(i.getExpiresAt()));
+        }
+    }
+
+    /** {@code MyInvitation}: the invitation plus the organization name, its only extra field. */
+    public record MyInvitation(UUID id, UUID orgId, String orgName, String email, String role, String status,
+                               String createdAt, String expiresAt) {
+        /**
+         * @param i       entity
+         * @param orgName name of its organization
+         * @param now     business clock
+         * @return view
+         */
+        public static MyInvitation of(InvitationEntity i, String orgName, Instant now) {
+            return new MyInvitation(i.getId(), i.getOrgId(), orgName, i.getEmail(), i.getRole().wire(),
+                    i.wireStatus(now), Wire.time(i.getCreatedAt()), Wire.time(i.getExpiresAt()));
         }
     }
 

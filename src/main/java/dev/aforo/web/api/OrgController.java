@@ -1,5 +1,6 @@
 package dev.aforo.web.api;
 
+import dev.aforo.application.InvitationService;
 import dev.aforo.application.MemberService;
 import dev.aforo.application.OrgService;
 import dev.aforo.application.Payload;
@@ -27,11 +28,13 @@ public class OrgController {
 
     private final OrgService orgs;
     private final MemberService members;
+    private final InvitationService invitations;
     private final SchemaValidator schemas;
 
-    OrgController(OrgService orgs, MemberService members, SchemaValidator schemas) {
+    OrgController(OrgService orgs, MemberService members, InvitationService invitations, SchemaValidator schemas) {
         this.orgs = orgs;
         this.members = members;
+        this.invitations = invitations;
         this.schemas = schemas;
     }
 
@@ -59,12 +62,13 @@ public class OrgController {
         return Responses.ok(members.list(RequestContext.caller(request), orgId, limit, cursor));
     }
 
+    /** Spec 2.0 (RN-15): {@code 202} with the invitation, whatever the email. */
     @PostMapping(ORGS + "/{orgId}/members")
     ResponseEntity<byte[]> addMember(HttpServletRequest request, @PathVariable String orgId,
                                      @RequestBody(required = false) byte[] body) {
-        Views.Tagged<Views.Membership> created = members.add(RequestContext.caller(request), orgId,
+        Views.Invitation invitation = invitations.invite(RequestContext.caller(request), orgId,
                 Payload.of(body, schemas));
-        return Responses.created(ORGS + "/" + created.body().orgId() + "/members/" + created.body().userId(), created);
+        return Responses.accepted(ORGS + "/" + invitation.orgId() + "/invitations/" + invitation.id(), invitation);
     }
 
     @GetMapping(ORGS + "/{orgId}/members/{userId}")

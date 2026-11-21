@@ -90,6 +90,16 @@ public final class Responses {
         return ResponseEntity.accepted().contentType(MediaType.APPLICATION_JSON).body(Json.bytes(body));
     }
 
+    /**
+     * @param location {@code Location}
+     * @param body     body
+     * @return {@code 202} with {@code Location} and no ETag
+     */
+    public static ResponseEntity<byte[]> accepted(String location, Object body) {
+        return ResponseEntity.accepted().header(HttpHeaders.LOCATION, location)
+                .contentType(MediaType.APPLICATION_JSON).body(Json.bytes(body));
+    }
+
     /** @return 204 */
     public static ResponseEntity<byte[]> noContent() {
         return ResponseEntity.noContent().build();

@@ -39,7 +39,7 @@ class OperationalApiTest extends ApiTestSupport {
         Reply reply = get("/openapi.json", null);
         assertThat(reply.header("Content-Type")).contains("application/json");
         assertThat(reply.json().path("openapi").asText()).startsWith("3.1");
-        assertThat(reply.json().path("info").path("version").asText()).isEqualTo("1.1.0");
+        assertThat(reply.json().path("info").path("version").asText()).isEqualTo("2.0.0");
     }
 
     @Test

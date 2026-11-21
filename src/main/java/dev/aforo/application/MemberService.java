@@ -18,12 +18,11 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Members of an organization: list, add, get, change role, remove; last-owner rule. */
+/** Members of an organization: list, get, change role, remove; last-owner rule (joining is by invitation, RN-15). */
 @Service
 public class MemberService {
 
@@ -67,41 +66,6 @@ public class MemberService {
                 .stream().collect(Collectors.toMap(UserEntity::getId, Function.identity()));
         return new Page<>(slice.data().stream().map(m -> Views.Membership.of(m, byId.get(m.getUserId()))).toList(),
                 slice.nextCursor());
-    }
-
-    /**
-     * Owner adds an existing user by email ({@code 404} unknown user, {@code 409 member-exists}).
-     *
-     * @param caller caller
-     * @param orgId  raw organization id
-     * @param body   request body
-     * @return the membership and its ETag
-     */
-    @Transactional
-    public Tagged<Views.Membership> add(Caller caller, String orgId, Payload body) {
-        TenantAccess.Tenant tenant = access.member(caller, orgId);
-        tenant.requireOwner();
-        JsonNode json = body.read("MembershipCreate");
-        Role role = Role.fromWire(json.get("role").asText()).orElseThrow();
-        UserEntity user = users.findByEmailNormalized(UserEntity.normalize(json.get("email").asText()))
-                .orElseThrow(TenantAccess::notFound);
-        if (memberships.findByOrgIdAndUserId(tenant.orgId(), user.getId()).isPresent()) {
-            throw ApiException.of(ProblemCode.MEMBER_EXISTS);
-        }
-        MembershipEntity membership;
-        try {
-            membership = memberships.saveAndFlush(
-                    new MembershipEntity(UUID.randomUUID(), tenant.orgId(), user.getId(), role, clock.now()));
-        } catch (DataIntegrityViolationException e) {
-            if (UniqueViolations.of(e, "memberships_org_user_uq")) {
-                throw ApiException.of(ProblemCode.MEMBER_EXISTS);
-            }
-            throw e;
-        }
-        Views.Membership view = Views.Membership.of(membership, user);
-        audit.record(tenant.orgId(), caller.userId(), "membership.create", "membership", membership.getId(), null,
-                view, caller.traceId());
-        return new Tagged<>(view, Wire.etag(membership.getId(), membership.getVersion()));
     }
 
     /**

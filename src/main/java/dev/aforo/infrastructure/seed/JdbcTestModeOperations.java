@@ -37,7 +37,7 @@ public class JdbcTestModeOperations implements TestModeOperations {
     /** Tables in deletion order (children first). */
     static final List<String> TABLES = List.of("webhook_deliveries", "outbox", "audit_entries",
             "idempotency_records", "refresh_tokens", "calendar_tokens", "bookings", "events", "venues",
-            "webhook_subscriptions", "memberships", "users", "organizations");
+            "webhook_subscriptions", "invitations", "memberships", "users", "organizations");
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;

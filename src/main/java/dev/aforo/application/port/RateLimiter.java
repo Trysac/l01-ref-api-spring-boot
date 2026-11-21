@@ -19,7 +19,8 @@ public interface RateLimiter {
     /**
      * Counts one request.
      *
-     * @param policy policy name ({@code user}, {@code login}, {@code register}, {@code refresh})
+     * @param policy policy name ({@code user}, {@code login}, {@code register}, {@code refresh},
+     *               {@code invite})
      * @param key    user id or client IP
      * @return the decision
      */

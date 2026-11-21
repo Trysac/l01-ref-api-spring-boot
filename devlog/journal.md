@@ -19,3 +19,14 @@
   copies resynced. The suite reports `specVersion` from the seed (`1.0.0`) even on tag v1.1.0.
 - Full profile 350/350 (acceptance 59, security 135, webhooks 6, race 5, contract 47, newman 98).
 
+## 2026-11-21 (session S003, contract 2.0.0)
+- Brought L01 to r1-aforo-spec 2.0.0 on `feat/spec-2.0` (issue #3). `addMember` is now a
+  uniform invitation: `202` with an `Invitation` for any email, no lookup of the account, the
+  pending invitation returned on a repeat; new owner listing and revoke, the invitee's listing
+  and acceptance, table `invitations` (migration V5) and the `invite` limit (20 per 600 s,
+  each limiter window keeps its own length). Calendar tokens: any owner revokes any token of
+  the organization again (2.0.0 erratum to #16).
+- 14 new or changed tests failed first, then passed. The first `make ci` failed Hurl `172`:
+  the acceptance's `membership.create` audit needs the user id as `resourceId`. Fixed; `make
+  ci` green (147 own tests, 94.4 % lines, fast suite 273/273).
+

@@ -50,4 +50,35 @@ class FixedWindowRateLimiterTest {
         limiter.evictExpired();
         assertThat(limiter.hit("login", "k").remaining()).isEqualTo(9);
     }
+
+    @Test
+    void invitePolicyAllowsTwentyPerSixHundredSeconds() {
+        AtomicLong now = new AtomicLong(0);
+        FixedWindowRateLimiter limiter = new FixedWindowRateLimiter(now::get);
+        for (int i = 1; i <= 20; i++) {
+            assertThat(limiter.hit("invite", "u").allowed()).isTrue();
+        }
+        now.set(100 * SECOND);
+        Decision limited = limiter.hit("invite", "u");
+        assertThat(limited.allowed()).isFalse();
+        assertThat(limited.quota()).isEqualTo(20);
+        assertThat(limited.windowSeconds()).isEqualTo(600);
+        assertThat(limited.resetSeconds()).isEqualTo(500);
+        now.set(600 * SECOND);
+        assertThat(limiter.hit("invite", "u").remaining()).isEqualTo(19);
+    }
+
+    @Test
+    void evictionKeepsEachWindowItsOwnLength() {
+        AtomicLong now = new AtomicLong(0);
+        FixedWindowRateLimiter limiter = new FixedWindowRateLimiter(now::get);
+        for (int i = 0; i < 21; i++) {
+            limiter.hit("invite", "u");
+        }
+        limiter.hit("login", "k");
+        now.set(61 * SECOND);
+        limiter.evictExpired();
+        assertThat(limiter.hit("invite", "u").allowed()).isFalse();
+        assertThat(limiter.hit("login", "k").remaining()).isEqualTo(9);
+    }
 }

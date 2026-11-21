@@ -16,7 +16,11 @@ Three ordered servlet filters built from the contract's route table:
 2. `RoutingFilter`: `404` unknown path, `405` with the complete `Allow`, `/__test__/*` hidden
    without test mode, `413` above 64 KiB.
 3. `AuthFilter`: `401` with `WWW-Authenticate: Bearer`, then the rate-limit policies
-   (`user`, `login`, `register`, `refresh`) with `429` and `Retry-After`.
+   (`user`, `login`, `register`, `refresh`) with `429` and `Retry-After`. Since app 1.1.0
+   (contract 2.0.0, RN-15) `addMember` also counts against `invite` (20 per 600 s per user)
+   right after `user`, so every request counts whatever its outcome, and both policies are
+   listed in `RateLimit-Policy` and `RateLimit`. Each window keeps its own length, also when
+   the sweep drops expired windows.
 JWT ES256 validation uses Nimbus directly with the business clock and rejects any other
 `alg`, unknown `kid` and `jwk`/`jku`/`x5u`/`x5c`/`crit` headers. Each use case then checks, in
 order: membership (`404`), visibility (`404`), role (`403`), parameters (`400`), body schema

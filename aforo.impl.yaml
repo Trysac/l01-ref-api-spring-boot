@@ -3,7 +3,7 @@ schema: r1-impl.v1
 id: L01
 repo: l01-ref-api-spring-boot
 kind: api
-conformsTo: 1.x
+conformsTo: 2.x
 stack:
   language: { name: java, version: "25.0.3" }
   framework: { name: spring-boot, version: 4.2.0 }

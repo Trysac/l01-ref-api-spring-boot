@@ -2,6 +2,7 @@ package dev.aforo.application.model;
 
 import dev.aforo.domain.BookingStatus;
 import dev.aforo.domain.EventStatus;
+import dev.aforo.domain.InvitationStatus;
 import dev.aforo.domain.Role;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
@@ -51,6 +52,20 @@ public final class WireConverters {
         @Override
         public BookingStatus convertToEntityAttribute(String value) {
             return value == null ? null : BookingStatus.fromWire(value).orElseThrow();
+        }
+    }
+
+    /** {@link InvitationStatus} as its stored value. */
+    @Converter
+    public static class InvitationStatusConverter implements AttributeConverter<InvitationStatus, String> {
+        @Override
+        public String convertToDatabaseColumn(InvitationStatus value) {
+            return value == null ? null : value.wire();
+        }
+
+        @Override
+        public InvitationStatus convertToEntityAttribute(String value) {
+            return value == null ? null : InvitationStatus.fromWire(value).orElseThrow();
         }
     }
 }

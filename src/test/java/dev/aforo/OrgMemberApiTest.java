@@ -65,18 +65,20 @@ class OrgMemberApiTest extends ApiTestSupport {
     @Test
     void ownerManagesMembersAndTheLastOwnerIsKept() {
         String ava = login("ava");
-        Reply added = post(org(NORTHWIND) + "/members", ava, "{\"email\":\"lucia@aforo.example\",\"role\":\"member\"}");
+        String invitation = post(org(NORTHWIND) + "/members", ava,
+                "{\"email\":\"lucia@aforo.example\",\"role\":\"member\"}").json().path("id").asText();
+        Reply added = post("/api/v1/me/invitations/" + invitation + "/accept", login("lucia"), null);
         assertThat(added.status()).isEqualTo(201);
         assertThat(added.header("Location")).isEqualTo(org(NORTHWIND) + "/members/" + LUCIA_ID);
         assertThat(added.json().path("version").asInt()).isEqualTo(1);
         String luciaEtag = added.header("ETag");
         assertThat(luciaEtag).matches("^\"[^\"]+\"$");
         assertThat(post(org(NORTHWIND) + "/members", ava, "{\"email\":\"lucia@aforo.example\",\"role\":\"staff\"}")
-                .code()).isEqualTo("member-exists");
+                .status()).isEqualTo(202);
         assertThat(post(org(NORTHWIND) + "/members", ava, "{\"email\":\"carmen@aforo.example\",\"role\":\"admin\"}")
                 .code()).isEqualTo("validation-failed");
         assertThat(post(org(NORTHWIND) + "/members", ava, "{\"email\":\"ghost@aforo.example\",\"role\":\"member\"}")
-                .code()).isEqualTo("not-found");
+                .status()).isEqualTo(202);
 
         String avaEtag = get(org(NORTHWIND) + "/members/" + AVA_ID, ava).header("ETag");
         assertThat(patch(org(NORTHWIND) + "/members/" + AVA_ID, ava, "{\"role\":\"staff\"}", "If-Match", avaEtag).code())
@@ -93,7 +95,8 @@ class OrgMemberApiTest extends ApiTestSupport {
                 .isEqualTo(204);
         assertThat(get(org(NORTHWIND) + "/members/" + LUCIA_ID, ava).code()).isEqualTo("not-found");
         assertThat(audit.findAll()).extracting(AuditEntryEntity::getAction)
-                .containsExactlyInAnyOrder("membership.create", "membership.update", "membership.delete");
+                .containsExactlyInAnyOrder("invitation.create", "invitation.accept", "membership.create",
+                        "invitation.create", "invitation.create", "membership.update", "membership.delete");
     }
 
     @Test

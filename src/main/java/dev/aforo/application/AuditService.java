@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AuditService {
 
-    private static final Set<String> RESOURCE_TYPES = Set.of("organization", "membership", "venue", "event",
+    private static final Set<String> RESOURCE_TYPES = Set.of("organization", "membership", "invitation", "venue", "event",
             "booking", "webhook", "calendar_token");
 
     private final EntityManager em;

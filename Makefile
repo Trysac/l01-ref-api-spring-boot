@@ -4,7 +4,7 @@ SHELL := /bin/sh
 export JAVA_HOME ?= $(HOME)/.jdks/corretto-25.0.3
 GRADLE := ./gradlew --no-daemon --max-workers=2
 PY ?= python
-SPEC_TAG ?= v1.1.0
+SPEC_TAG ?= v2.0.0
 
 .PHONY: help setup spec ci e2e eval load run seed bench test conformance report
 

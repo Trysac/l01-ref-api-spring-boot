@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** Rules changed or pinned by contract 1.1.0 (spec issues #7, #15, #16 and #18). */
+/** Rules changed or pinned by contract 1.1.0 (spec issues #7, #15, #16 and #18; #16 as corrected by the 2.0.0 erratum). */
 class Spec11ApiTest extends ApiTestSupport {
 
     private static final String AUDIT = org(NORTHWIND) + "/audit";
@@ -93,20 +93,27 @@ class Spec11ApiTest extends ApiTestSupport {
         assertThat(delete(tokens + id, login("noah")).code()).isEqualTo("forbidden");
     }
 
+    /** Spec 2.0.0 erratum to RN-13 (#16): tokens belong to the organization, not to the owner who made them. */
     @Test
-    void anotherOwnersTokenIs404AndStaysActive() {
+    void anotherOwnerOfTheOrganizationRevokesTheToken() {
         String ava = login("ava");
         JsonNode created = post(org(NORTHWIND) + "/calendar-tokens", ava, null).json();
         String member = org(NORTHWIND) + "/members/" + LIAM_ID;
         Reply promoted = patch(member, ava, "{\"role\":\"owner\"}", "If-Match", get(member, ava).header("ETag"));
         assertThat(promoted.status()).as(promoted.body()).isEqualTo(200);
         String liam = login("liam");
-        assertThat(delete(org(NORTHWIND) + "/calendar-tokens/" + created.path("id").asText(), liam).code())
-                .isEqualTo("not-found");
+        String path = org(NORTHWIND) + "/calendar-tokens/" + created.path("id").asText();
+        assertThat(delete(path, liam).status()).isEqualTo(204);
         assertThat(get(org(NORTHWIND) + "/calendar.ics?token=" + created.path("token").asText(), null).status())
-                .isEqualTo(200);
-        String own = post(org(NORTHWIND) + "/calendar-tokens", liam, null).json().path("id").asText();
-        assertThat(delete(org(NORTHWIND) + "/calendar-tokens/" + own, liam).status()).isEqualTo(204);
+                .isEqualTo(404);
+        assertThat(delete(path, ava).status()).isEqualTo(204);
+        JsonNode audit = get(AUDIT + "?resourceType=calendar_token&resourceId=" + created.path("id").asText(), ava)
+                .json().path("data");
+        assertThat(audit).hasSize(2);
+        assertThat(audit.get(0).path("action").asText()).isEqualTo("calendar_token.revoke");
+        assertThat(audit.get(0).path("actorId").asText()).isEqualTo(LIAM_ID);
+        assertThat(delete(org(ATENEO) + "/calendar-tokens/" + created.path("id").asText(), login("lucia")).code())
+                .isEqualTo("not-found");
     }
 
     @Test

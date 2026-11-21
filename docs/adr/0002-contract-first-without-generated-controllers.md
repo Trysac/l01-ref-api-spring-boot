@@ -19,7 +19,7 @@ con Schemathesis". The contract also fixes an error precedence (spec §3.1: 401,
 Option 2. Generated DTOs validate with `@Valid` before the handler runs, so a member sending
 an invalid body would get `422` where the contract requires `403`/`404`. Keeping the contract
 in charge is achieved differently: the OpenAPI and its component schemas are copied verbatim
-from `r1-aforo-spec` (pinned tag, v1.1.0 since app 1.0.1) into the app (`syncContract`, checked by `check`), request bodies
+from `r1-aforo-spec` (pinned tag, v2.0.0 since app 1.1.0) into the app (`syncContract`, checked by `check`), request bodies
 are validated against those schemas, and Schemathesis plus Hurl check every response.
 
 ## Consequences
