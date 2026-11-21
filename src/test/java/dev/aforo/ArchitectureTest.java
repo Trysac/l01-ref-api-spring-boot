@@ -39,6 +39,13 @@ class ArchitectureTest {
     }
 
     @Test
+    void webTalksToApplicationOnlyNotToInfrastructure() {
+        noClasses().that().resideInAPackage("dev.aforo.web..")
+                .should().dependOnClassesThat().resideInAPackage("dev.aforo.infrastructure..")
+                .check(classes);
+    }
+
+    @Test
     void applicationDoesNotDependOnWebOrInfrastructure() {
         noClasses().that().resideInAPackage("dev.aforo.application..")
                 .should().dependOnClassesThat().resideInAnyPackage("dev.aforo.web..", "dev.aforo.infrastructure..",

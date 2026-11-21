@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -64,13 +65,33 @@ public class CoreBeans {
     }
 
     @Bean
-    KeyMaterial keyMaterial(AforoProperties properties) {
-        if (properties.secretKey() != null && !properties.secretKey().isBlank()) {
-            byte[] key = Base64.getDecoder().decode(properties.secretKey().trim());
+    KeyMaterial keyMaterial(AforoProperties properties, AforoRuntime runtime,
+                            @Value("${spring.datasource.url:}") String datasourceUrl) {
+        return keyMaterial(properties.secretKey(), runtime.testMode(), datasourceUrl);
+    }
+
+    /**
+     * Security review F-02: outside test mode a persistent database needs a stable key, or after
+     * a restart webhook secrets cannot be decrypted and cursors and calendar tokens stop working.
+     * A random per-process key is allowed only in test mode or on an in-memory H2 database.
+     *
+     * @param secretKey     {@code AFORO_SECRET_KEY} (base64) or empty
+     * @param testMode      test mode switch
+     * @param datasourceUrl JDBC URL
+     * @return the key material
+     */
+    static KeyMaterial keyMaterial(String secretKey, boolean testMode, String datasourceUrl) {
+        if (secretKey != null && !secretKey.isBlank()) {
+            byte[] key = Base64.getDecoder().decode(secretKey.trim());
             if (key.length < 32) {
                 throw new IllegalStateException("AFORO_SECRET_KEY must decode to at least 32 bytes");
             }
             return new KeyMaterial(key);
+        }
+        boolean inMemory = datasourceUrl != null && datasourceUrl.startsWith("jdbc:h2:mem:");
+        if (!testMode && !inMemory) {
+            throw new IllegalStateException("AFORO_SECRET_KEY is required outside test mode with a persistent "
+                    + "database: set it to a base64 value of at least 32 random bytes (e.g. `openssl rand -base64 32`)");
         }
         byte[] key = new byte[32];
         new SecureRandom().nextBytes(key);

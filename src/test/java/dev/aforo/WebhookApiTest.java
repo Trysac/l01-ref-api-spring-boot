@@ -28,6 +28,9 @@ class WebhookApiTest extends ApiTestSupport {
     @Autowired
     private WebhookDispatcher dispatcher;
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     private HttpServer receiver;
     private final List<Map<String, String>> received = new CopyOnWriteArrayList<>();
 
@@ -39,7 +42,8 @@ class WebhookApiTest extends ApiTestSupport {
             received.add(Map.of("path", exchange.getRequestURI().getPath(), "body", body,
                     "type", String.valueOf(exchange.getRequestHeaders().getFirst("Aforo-Event-Type")),
                     "signature", String.valueOf(exchange.getRequestHeaders().getFirst("Aforo-Signature")),
-                    "id", String.valueOf(exchange.getRequestHeaders().getFirst("Aforo-Delivery-Id"))));
+                    "id", String.valueOf(exchange.getRequestHeaders().getFirst("Aforo-Delivery-Id")),
+                    "traceparent", String.valueOf(exchange.getRequestHeaders().getFirst("traceparent"))));
             int status = exchange.getRequestURI().getPath().startsWith("/fail") ? 500 : 204;
             exchange.sendResponseHeaders(status, -1);
             exchange.close();
@@ -124,6 +128,43 @@ class WebhookApiTest extends ApiTestSupport {
         }
         assertThat(attempts(hookId, ava)).isEqualTo(2);
         assertThat(get(HOOKS + "/" + hookId + "/deliveries", ava).json().path("data")).hasSize(1);
+    }
+
+    @Test
+    void attemptsContinueTheTraceOfTheChange() throws Exception {
+        String ava = login("ava");
+        subscribe(ava, "/ok", "[\"booking.confirmed\"]");
+        post(org(NORTHWIND) + "/events/" + EVENT_OPEN + "/bookings", login("emma"), "{\"seats\":1}",
+                "Idempotency-Key", "0e000203-0000-4000-8000-000000000001",
+                "traceparent", "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01");
+        long deadline = System.currentTimeMillis() + 5000;
+        while (received.stream().noneMatch(r -> r.get("path").equals("/ok")) && System.currentTimeMillis() < deadline) {
+            Thread.sleep(100);
+        }
+        Map<String, String> hit = received.stream().filter(r -> r.get("path").equals("/ok")).findFirst().orElseThrow();
+        assertThat(hit.get("traceparent")).matches("^00-4bf92f3577b34da6a3ce929d0e0e4736-[0-9a-f]{16}-01$");
+    }
+
+    @Test
+    void aBrokenDeliveryCountsAsFailedAndDoesNotBlockOthers() throws Exception {
+        String ava = login("ava");
+        JsonNode broken = subscribe(ava, "/ok-broken", "[\"booking.confirmed\"]");
+        JsonNode healthy = subscribe(ava, "/ok", "[\"booking.confirmed\"]");
+        jdbc.update("update aforo.webhook_subscriptions set secret_ciphertext = 'not-a-ciphertext' where id = ?",
+                java.util.UUID.fromString(broken.path("id").asText()));
+        JsonNode invalidUrl = subscribe(ava, "/ok-url", "[\"booking.confirmed\"]");
+        jdbc.update("update aforo.webhook_subscriptions set url = 'http://127.0.0.1:20190/a b' where id = ?",
+                java.util.UUID.fromString(invalidUrl.path("id").asText()));
+        post(org(NORTHWIND) + "/events/" + EVENT_OPEN + "/bookings", login("emma"), "{\"seats\":1}",
+                "Idempotency-Key", "0e000204-0000-4000-8000-000000000001");
+        awaitStatus(healthy.path("id").asText(), ava, "succeeded", 1);
+        for (JsonNode hook : new JsonNode[] {broken, invalidUrl}) {
+            JsonNode d = awaitAttempted(hook.path("id").asText(), ava);
+            assertThat(d.path("attempts").asInt()).isEqualTo(1);
+            assertThat(d.path("status").asText()).isEqualTo("pending");
+            assertThat(d.path("responseStatus").isNull()).isTrue();
+        }
+        assertThat(received.stream().filter(r -> r.get("path").startsWith("/ok-"))).isEmpty();
     }
 
     private int attempts(String hookId, String token) {

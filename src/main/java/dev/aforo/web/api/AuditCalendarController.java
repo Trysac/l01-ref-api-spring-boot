@@ -43,7 +43,7 @@ public class AuditCalendarController {
     @PostMapping(ORG + "/calendar-tokens")
     ResponseEntity<byte[]> createToken(HttpServletRequest request, @PathVariable String orgId) {
         Views.CalendarToken token = calendar.create(RequestContext.caller(request), orgId);
-        return Responses.created("/api/v1/orgs/" + orgId + "/calendar-tokens/" + token.id(), token);
+        return Responses.createdNoStore("/api/v1/orgs/" + orgId + "/calendar-tokens/" + token.id(), null, token);
     }
 
     @DeleteMapping(ORG + "/calendar-tokens/{tokenId}")

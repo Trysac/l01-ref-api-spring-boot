@@ -9,12 +9,17 @@ import dev.aforo.application.port.WebhookDeliveryRepository;
 import dev.aforo.application.port.WebhookSubscriptionRepository;
 import dev.aforo.application.view.Views;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Transactional outbox (spec §3.6): every webhook-worthy change writes its envelope and one
@@ -24,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 public class WebhookEvents {
+
+    private static final Object CACHE_KEY = new Object();
 
     private final OutboxRepository outbox;
     private final WebhookSubscriptionRepository subscriptions;
@@ -71,11 +78,34 @@ public class WebhookEvents {
         String payload = Json.text(envelope);
         Instant real = Instant.now();
         outbox.save(new OutboxEntity(id, orgId, type, resourceType, resourceId, payload, clock.now(), real));
-        for (WebhookSubscriptionEntity subscription : subscriptions.active(orgId)) {
+        String traceId = MDC.get("traceId");
+        for (WebhookSubscriptionEntity subscription : activeSubscriptions(orgId)) {
             if (subscription.subscribes(type)) {
                 deliveries.save(new WebhookDeliveryEntity(UUID.randomUUID(), subscription.getId(), orgId, id, type, id,
-                        resourceId, payload, clock.now(), real));
+                        resourceId, payload, clock.now(), real, traceId));
             }
         }
+    }
+
+    /**
+     * Active subscriptions of the organization, loaded once per transaction: a cascade that
+     * emits one notification per booking under the event lock must not re-query them.
+     */
+    @SuppressWarnings("unchecked")
+    private List<WebhookSubscriptionEntity> activeSubscriptions(UUID orgId) {
+        Map<UUID, List<WebhookSubscriptionEntity>> cache =
+                (Map<UUID, List<WebhookSubscriptionEntity>>) TransactionSynchronizationManager.getResource(CACHE_KEY);
+        if (cache == null) {
+            Map<UUID, List<WebhookSubscriptionEntity>> fresh = new HashMap<>();
+            TransactionSynchronizationManager.bindResource(CACHE_KEY, fresh);
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    TransactionSynchronizationManager.unbindResourceIfPossible(CACHE_KEY);
+                }
+            });
+            cache = fresh;
+        }
+        return cache.computeIfAbsent(orgId, subscriptions::active);
     }
 }

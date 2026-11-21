@@ -1,8 +1,8 @@
 package dev.aforo.web.filter;
 
 import dev.aforo.application.ProblemCode;
-import dev.aforo.infrastructure.config.AforoRuntime;
-import dev.aforo.infrastructure.contract.ContractDocument;
+import dev.aforo.application.port.RuntimeSettings;
+import dev.aforo.application.port.ApiContract;
 import dev.aforo.web.support.ProblemWriter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;
@@ -35,8 +35,8 @@ public class RoutingFilter extends OncePerRequestFilter {
     /** Request attribute holding the matched route. */
     public static final String ROUTE = "aforo.route";
 
-    private final ContractDocument contract;
-    private final AforoRuntime runtime;
+    private final ApiContract contract;
+    private final RuntimeSettings runtime;
     private final ProblemWriter problems;
 
     /**
@@ -44,7 +44,7 @@ public class RoutingFilter extends OncePerRequestFilter {
      * @param runtime  test mode switch
      * @param problems problem writer
      */
-    public RoutingFilter(ContractDocument contract, AforoRuntime runtime, ProblemWriter problems) {
+    public RoutingFilter(ApiContract contract, RuntimeSettings runtime, ProblemWriter problems) {
         this.contract = contract;
         this.runtime = runtime;
         this.problems = problems;
@@ -54,7 +54,7 @@ public class RoutingFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String path = request.getRequestURI();
-        Optional<ContractDocument.Route> route = contract.match(path);
+        Optional<ApiContract.Route> route = contract.match(path);
         if (route.isEmpty() || route.get().template().startsWith("/__test__/") && !runtime.testMode()) {
             problems.write(request, response, ProblemCode.NOT_FOUND, null, List.of());
             return;
@@ -63,7 +63,7 @@ public class RoutingFilter extends OncePerRequestFilter {
         boolean declared = route.get().methods().contains(method)
                 || method.equals("HEAD") && route.get().methods().contains("GET");
         if (!declared) {
-            response.setHeader("Allow", ContractDocument.allow(route.get()));
+            response.setHeader("Allow", route.get().allow());
             problems.write(request, response, ProblemCode.METHOD_NOT_ALLOWED, null, List.of());
             return;
         }

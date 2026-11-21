@@ -4,8 +4,8 @@ import dev.aforo.application.Authenticator;
 import dev.aforo.application.Caller;
 import dev.aforo.application.ProblemCode;
 import dev.aforo.application.port.RateLimiter;
-import dev.aforo.infrastructure.config.AforoRuntime;
-import dev.aforo.infrastructure.contract.ContractDocument;
+import dev.aforo.application.port.RuntimeSettings;
+import dev.aforo.application.port.ApiContract;
 import dev.aforo.web.support.ProblemWriter;
 import dev.aforo.web.support.RequestContext;
 import jakarta.servlet.FilterChain;
@@ -35,7 +35,7 @@ public class AuthFilter extends OncePerRequestFilter {
 
     private final Authenticator authenticator;
     private final RateLimiter limiter;
-    private final AforoRuntime runtime;
+    private final RuntimeSettings runtime;
     private final ProblemWriter problems;
 
     /**
@@ -44,7 +44,7 @@ public class AuthFilter extends OncePerRequestFilter {
      * @param runtime  trusted proxies
      * @param problems problem writer
      */
-    public AuthFilter(Authenticator authenticator, RateLimiter limiter, AforoRuntime runtime,
+    public AuthFilter(Authenticator authenticator, RateLimiter limiter, RuntimeSettings runtime,
                       ProblemWriter problems) {
         this.authenticator = authenticator;
         this.limiter = limiter;
@@ -56,7 +56,7 @@ public class AuthFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         Object attribute = request.getAttribute(RoutingFilter.ROUTE);
-        if (!(attribute instanceof ContractDocument.Route route) || !route.template().startsWith("/api/v1/")) {
+        if (!(attribute instanceof ApiContract.Route route) || !route.template().startsWith("/api/v1/")) {
             chain.doFilter(request, response);
             return;
         }

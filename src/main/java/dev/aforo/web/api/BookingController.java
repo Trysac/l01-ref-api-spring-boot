@@ -48,8 +48,14 @@ public class BookingController {
                     .header(HttpHeaders.LOCATION, location(created.booking().orgId(), created.booking().id()))
                     .contentType(MediaType.APPLICATION_JSON).body(created.body());
             case BookingService.Rejected rejected -> {
-                byte[] problem = problems.render(request, rejected.problem(), null, List.of());
-                bookings.recordRejection(rejected, problem);
+                byte[] problem;
+                try {
+                    problem = problems.render(request, rejected.problem(), null, List.of());
+                    bookings.recordRejection(rejected, problem);
+                } catch (RuntimeException e) {
+                    bookings.release(rejected);
+                    throw e;
+                }
                 yield problem(rejected.problem().status(), problem, request, false);
             }
             case BookingService.Replayed replayed -> replayed.status() == 201

@@ -5,8 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 /**
  * A domain event written in the transaction of the change (transactional outbox). Fan-out to
@@ -25,7 +23,6 @@ public class OutboxEntity extends AssignedIdEntity {
     private String resourceType;
     @Column(name = "resource_id", nullable = false)
     private UUID resourceId;
-    @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false)
     private String payload;
     @Column(name = "occurred_at", nullable = false)

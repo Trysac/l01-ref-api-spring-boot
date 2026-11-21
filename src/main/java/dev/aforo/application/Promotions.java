@@ -9,6 +9,8 @@ import dev.aforo.domain.BookingStatus;
 import dev.aforo.domain.EventStatus;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,6 +56,7 @@ public class Promotions {
         int free = event.getCapacity() - counters.of(event.getId()).seatsTaken();
         List<BookingEntity> waitlist = bookings.findByEventIdAndStatusInOrderBySeqAsc(event.getId(),
                 List.of(BookingStatus.WAITLISTED));
+        Map<UUID, Integer> positions = queries.positions(List.of(event.getId()));
         int promoted = 0;
         for (BookingEntity booking : waitlist) {
             if (free <= 0) {
@@ -62,8 +65,7 @@ public class Promotions {
             if (booking.getSeats() > free) {
                 continue;
             }
-            bookings.flush();
-            Views.Booking before = queries.view(booking);
+            Views.Booking before = Views.Booking.of(booking, positions.get(booking.getId()));
             booking.transition(BookingStatus.CONFIRMED, now);
             free -= booking.getSeats();
             promoted++;

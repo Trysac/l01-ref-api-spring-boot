@@ -104,7 +104,7 @@ public class JwtAccessTokens implements AccessTokens {
         }
     }
 
-    /** @return the public JWKS document */
+    @Override
     public Map<String, Object> jwks() {
         return new JWKSet(key.toPublicJWK()).toJSONObject(true);
     }

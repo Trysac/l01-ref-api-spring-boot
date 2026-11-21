@@ -18,7 +18,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 /**
  * Without test mode the {@code /__test__} endpoints do not exist (spec §3.9), the fixed clock is
- * ignored (§3.8) and an empty local-lite database is seeded.
+ * ignored (§3.8) and the demo accounts are not seeded (security review F-04).
  */
 @SpringBootTest(properties = {
     "aforo.test-mode=false",
@@ -56,10 +56,10 @@ class NonTestModeApiTest {
     }
 
     @Test
-    void localLiteIsSeededAndTheFixedClockIsIgnored() throws Exception {
+    void demoAccountsAreNotSeededAndTheFixedClockIsIgnored() throws Exception {
         var login = mvc.perform(MockMvcRequestBuilders.post("/api/v1/auth/login").contentType("application/json")
                 .content("{\"email\":\"ava@aforo.example\",\"password\":\"Aforo-Demo-2027!\"}")).andReturn().getResponse();
-        assertThat(login.getStatus()).isEqualTo(200);
+        assertThat(login.getStatus()).isEqualTo(401);
         assertThat(clock.now()).isNotEqualTo(Instant.parse("2027-03-01T12:00:00Z"));
     }
 

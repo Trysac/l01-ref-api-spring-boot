@@ -25,7 +25,8 @@ class WebhookUnitTest {
     void onlyGloballyRoutableAddressesAreAllowed() throws UnknownHostException {
         for (String blocked : new String[] {"127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.1.1",
             "100.64.0.1", "100.127.255.255", "0.0.0.0", "224.0.0.1", "240.0.0.1", "192.0.2.1", "198.18.0.1",
-            "198.51.100.1", "203.0.113.1", "::1", "fe80::1", "fc00::1", "2001:db8::1", "::ffff:10.0.0.1", "ff02::1"}) {
+            "198.51.100.1", "203.0.113.1", "::1", "fe80::1", "fc00::1", "2001:db8::1", "::ffff:10.0.0.1", "ff02::1",
+            "2002:c0a8:0101::1", "2001:0:4136:e378:8000:63bf:3fff:fdd2", "2001:2::1", "2001:10::1"}) {
             assertThat(PublicAddressTargetPolicy.isGlobal(ip(blocked))).as(blocked).isFalse();
         }
         for (String allowed : new String[] {"93.184.216.34", "100.128.0.1", "2606:4700::1111", "::ffff:8.8.8.8"}) {
@@ -57,6 +58,30 @@ class WebhookUnitTest {
     }
 
     @Test
+    void logsShowSchemeAndHostOnly() {
+        assertThat(WebhookDispatcher.redact("https://user:pw@hooks.example:8443/t/secret?token=abc"))
+                .isEqualTo("https://hooks.example:8443");
+        assertThat(WebhookDispatcher.redact("http://hooks.example/p")).isEqualTo("http://hooks.example");
+        assertThat(WebhookDispatcher.redact("not a url")).isEqualTo("<invalid url>");
+        assertThat(WebhookDispatcher.redact("/relative")).isEqualTo("<invalid url>");
+    }
+
+    @Test
+    void traceparentContinuesTheTraceWithANewSpan() {
+        assertThat(WebhookDispatcher.traceparent("4bf92f3577b34da6a3ce929d0e0e4736"))
+                .matches("^00-4bf92f3577b34da6a3ce929d0e0e4736-[0-9a-f]{16}-01$")
+                .isNotEqualTo(WebhookDispatcher.traceparent("4bf92f3577b34da6a3ce929d0e0e4736"));
+    }
+
+    @Test
+    void dnsResolutionIsBounded() throws Exception {
+        assertThat(PublicAddressTargetPolicy.resolveWithTimeout("127.0.0.1")).isNotEmpty();
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> PublicAddressTargetPolicy.resolveWithTimeout("no-such-host.invalid"))
+                .isInstanceOf(UnknownHostException.class);
+    }
+
+    @Test
     void signatureIsHmacOfTimestampAndBody() {
         assertThat(WebhookDispatcher.sign("whsec_test", 1700000000L, "{}"))
                 .matches("^[0-9a-f]{64}$")
@@ -68,21 +93,22 @@ class WebhookUnitTest {
     void retriesBackOffThenFailAfterSevenAutomaticAttempts() {
         Instant now = Instant.parse("2026-01-01T00:00:00Z");
         WebhookDeliveryEntity d = new WebhookDeliveryEntity(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
-                null, "booking.confirmed", UUID.randomUUID(), UUID.randomUUID(), "{}", now, now);
+                null, "booking.confirmed", UUID.randomUUID(), UUID.randomUUID(), "{}", now, now, null);
         int[] minutes = {1, 2, 4, 8, 16, 32};
         for (int i = 0; i < 6; i++) {
             assertThat(d.claim(now, now.plusSeconds(60))).isFalse();
-            d.complete(false, false, 500, now);
+            d.complete(now.plusSeconds(60), false, false, 500, now);
             assertThat(d.getStatus()).isEqualTo("pending");
             assertThat(d.getNextAttemptAt()).isEqualTo(now.plusSeconds(60L * minutes[i]));
         }
-        d.complete(false, false, null, now);
+        d.claim(now, now.plusSeconds(60));
+        d.complete(now.plusSeconds(60), false, false, null, now);
         assertThat(d.getStatus()).isEqualTo("failed");
         assertThat(d.getAutoAttempts()).isEqualTo(7);
         d.requestRedelivery(now);
         assertThat(d.getStatus()).isEqualTo("pending");
         assertThat(d.claim(now, now.plusSeconds(60))).isTrue();
-        d.complete(true, false, 500, now);
+        d.complete(now.plusSeconds(60), true, false, 500, now);
         assertThat(d.getStatus()).isEqualTo("failed");
         assertThat(d.getAttempts()).isEqualTo(8);
     }
@@ -91,15 +117,15 @@ class WebhookUnitTest {
     void aRedeliveryRequestedInFlightRunsAfterTheAttempt() {
         Instant now = Instant.parse("2026-01-01T00:00:00Z");
         WebhookDeliveryEntity d = new WebhookDeliveryEntity(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
-                null, "booking.confirmed", UUID.randomUUID(), UUID.randomUUID(), "{}", now, now);
+                null, "booking.confirmed", UUID.randomUUID(), UUID.randomUUID(), "{}", now, now, null);
         d.claim(now, now.plusSeconds(60));
         d.requestRedelivery(now);
         assertThat(d.isRedeliverRequested()).isTrue();
-        d.complete(false, true, 204, now);
+        d.complete(now.plusSeconds(60), false, true, 204, now);
         assertThat(d.getStatus()).isEqualTo("pending");
         assertThat(d.getNextAttemptAt()).isEqualTo(now);
         assertThat(d.claim(now, now.plusSeconds(60))).isTrue();
-        d.complete(true, true, 204, now);
+        d.complete(now.plusSeconds(60), true, true, 204, now);
         assertThat(d.getStatus()).isEqualTo("succeeded");
         assertThat(d.getLockedUntil()).isNull();
     }

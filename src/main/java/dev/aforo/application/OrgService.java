@@ -75,7 +75,10 @@ public class OrgService {
         try {
             orgs.saveAndFlush(org);
         } catch (DataIntegrityViolationException e) {
-            throw ApiException.of(ProblemCode.SLUG_TAKEN);
+            if (UniqueViolations.of(e, "slug")) {
+                throw ApiException.of(ProblemCode.SLUG_TAKEN);
+            }
+            throw e;
         }
         memberships.save(new MembershipEntity(UUID.randomUUID(), org.getId(), caller.userId(), Role.OWNER, now));
         Views.Organization view = Views.Organization.of(org);

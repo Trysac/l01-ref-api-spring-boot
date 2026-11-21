@@ -5,8 +5,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 /**
  * One notification to one subscription and its attempts. Rows are written in the transaction of
@@ -34,7 +32,6 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
     private UUID payloadId;
     @Column(name = "resource_id", nullable = false)
     private UUID resourceId;
-    @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false)
     private String payload;
     @Column(nullable = false)
@@ -55,6 +52,8 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
     private boolean redeliverRequested;
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+    @Column(name = "trace_id")
+    private String traceId;
 
     protected WebhookDeliveryEntity() {
     }
@@ -72,9 +71,11 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
      * @param payload    envelope JSON
      * @param createdAt  business creation instant
      * @param dueAt      real-clock instant of the first attempt
+     * @param traceId    W3C trace id of the change (propagated as traceparent), or null
      */
     public WebhookDeliveryEntity(UUID id, UUID webhookId, UUID orgId, UUID outboxId, String eventType, UUID payloadId,
-                                 UUID resourceId, String payload, Instant createdAt, Instant dueAt) {
+                                 UUID resourceId, String payload, Instant createdAt, Instant dueAt,
+                                 String traceId) {
         super(id);
         this.webhookId = webhookId;
         this.orgId = orgId;
@@ -86,6 +87,7 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
         this.status = "pending";
         this.createdAt = createdAt;
         this.nextAttemptAt = dueAt;
+        this.traceId = traceId;
     }
 
     /**
@@ -117,14 +119,20 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
     }
 
     /**
-     * Records the outcome of an attempt and schedules the next one.
+     * Records the outcome of an attempt and schedules the next one, fenced on the lease: a
+     * result whose lease was lost (expired and re-claimed) is dropped.
      *
+     * @param lease    lease taken by {@link #claim}
      * @param manual   whether the attempt was a redelivery
      * @param ok       2xx answer
      * @param response HTTP status or null when no answer
      * @param now      real clock
+     * @return false when the lease is no longer held and nothing was recorded
      */
-    public void complete(boolean manual, boolean ok, Integer response, Instant now) {
+    public boolean complete(Instant lease, boolean manual, boolean ok, Integer response, Instant now) {
+        if (lockedUntil == null || !lockedUntil.equals(lease)) {
+            return false;
+        }
         attempts++;
         if (!manual) {
             autoAttempts++;
@@ -147,6 +155,7 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
             status = "pending";
             nextAttemptAt = now;
         }
+        return true;
     }
 
     public UUID getWebhookId() {
@@ -207,5 +216,9 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public String getTraceId() {
+        return traceId;
     }
 }

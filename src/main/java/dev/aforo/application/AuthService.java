@@ -65,7 +65,10 @@ public class AuthService {
         try {
             users.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {
-            throw ApiException.of(ProblemCode.EMAIL_TAKEN);
+            if (UniqueViolations.of(e, "email_normalized")) {
+                throw ApiException.of(ProblemCode.EMAIL_TAKEN);
+            }
+            throw e;
         }
         return issue(user, UUID.randomUUID(), null);
     }

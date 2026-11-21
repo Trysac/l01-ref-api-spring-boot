@@ -90,6 +90,7 @@ public class ApiExceptionHandler {
     public void lock(PessimisticLockingFailureException e, HttpServletRequest request, HttpServletResponse response)
             throws IOException {
         LOG.warn("lock failure on {}: {}", request.getRequestURI(), e.getMessage());
+        response.setHeader("Retry-After", "1");
         problems.write(request, response, ProblemCode.INTERNAL_ERROR, "Concurrent update, retry", List.of());
     }
 

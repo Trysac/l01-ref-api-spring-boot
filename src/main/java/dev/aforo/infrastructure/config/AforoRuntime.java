@@ -1,5 +1,6 @@
 package dev.aforo.infrastructure.config;
 
+import dev.aforo.application.port.RuntimeSettings;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Arrays;
@@ -16,7 +17,7 @@ import org.springframework.stereotype.Component;
  * (spec §3.9).
  */
 @Component
-public class AforoRuntime {
+public class AforoRuntime implements RuntimeSettings {
 
     private static final Logger LOG = LoggerFactory.getLogger(AforoRuntime.class);
 
@@ -41,12 +42,12 @@ public class AforoRuntime {
                 .collect(Collectors.toUnmodifiableSet());
     }
 
-    /** @return true in test mode */
+    @Override
     public boolean testMode() {
         return testMode;
     }
 
-    /** @return exact IPs trusted to set {@code X-Forwarded-For} */
+    @Override
     public Set<String> trustedProxies() {
         return trustedProxies;
     }

@@ -9,6 +9,7 @@ import dev.aforo.application.view.Views;
 import dev.aforo.domain.BookingStatus;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
@@ -53,8 +54,9 @@ class BookingEventHooks implements EventHooks {
     @Override
     public void afterCancel(EventEntity event, UUID actorId, String traceId) {
         Instant now = clock.now();
+        Map<UUID, Integer> positions = queries.positions(List.of(event.getId()));
         for (BookingEntity booking : bookings.findByEventIdAndStatusInOrderBySeqAsc(event.getId(), CANCELLABLE)) {
-            Views.Booking before = queries.view(booking);
+            Views.Booking before = Views.Booking.of(booking, positions.get(booking.getId()));
             booking.transition(BookingStatus.CANCELLED, now);
             Views.Booking after = Views.Booking.of(booking, null);
             audit.record(event.getOrgId(), actorId, "booking.cancel", "booking", booking.getId(), before, after, traceId);

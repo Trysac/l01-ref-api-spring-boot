@@ -43,7 +43,8 @@ public class WebhookController {
                                   @RequestBody(required = false) byte[] body) {
         Views.Tagged<Views.WebhookCreated> created = webhooks.create(RequestContext.caller(request), orgId,
                 Payload.of(body, schemas));
-        return Responses.created("/api/v1/orgs/" + created.body().orgId() + "/webhooks/" + created.body().id(), created);
+        return Responses.createdNoStore("/api/v1/orgs/" + created.body().orgId() + "/webhooks/" + created.body().id(),
+                created, null);
     }
 
     @GetMapping(HOOKS + "/{webhookId}")

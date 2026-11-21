@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import dev.aforo.application.Json;
+import dev.aforo.application.port.ApiContract;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -25,7 +26,7 @@ import org.springframework.stereotype.Component;
  * {@code /openapi.json}.
  */
 @Component
-public class ContractDocument {
+public class ContractDocument implements ApiContract {
 
     /** Location of the contract inside the application. */
     public static final String OPENAPI = "aforo/openapi.yaml";
@@ -35,17 +36,16 @@ public class ContractDocument {
 
     private final JsonNode document;
     private final byte[] json;
-    private final List<Route> routes;
+    private final List<Compiled> routes;
 
     /**
-     * A path template of the contract and the methods it declares.
+     * A compiled route.
      *
-     * @param template path template, e.g. {@code /api/v1/orgs/{orgId}}
+     * @param route    the route
      * @param pattern  compiled matcher
-     * @param methods  declared methods, upper case, in document order
      * @param literals number of literal characters (more specific templates win)
      */
-    public record Route(String template, Pattern pattern, Set<String> methods, int literals) {
+    private record Compiled(Route route, Pattern pattern, int literals) {
     }
 
     /** Loads the contract from the classpath. */
@@ -60,8 +60,8 @@ public class ContractDocument {
         this.routes = buildRoutes(document.path("paths"));
     }
 
-    /** @return the contract as JSON bytes ({@code /openapi.json}) */
-    public byte[] json() {
+    @Override
+    public byte[] openApiJson() {
         return json.clone();
     }
 
@@ -74,17 +74,18 @@ public class ContractDocument {
      * @param path request path
      * @return the most specific route whose template matches the path
      */
+    @Override
     public Optional<Route> match(String path) {
-        for (Route route : routes) {
-            if (route.pattern().matcher(path).matches()) {
-                return Optional.of(route);
+        for (Compiled compiled : routes) {
+            if (compiled.pattern().matcher(path).matches()) {
+                return Optional.of(compiled.route());
             }
         }
         return Optional.empty();
     }
 
-    private static List<Route> buildRoutes(JsonNode paths) {
-        List<Route> result = new ArrayList<>();
+    private static List<Compiled> buildRoutes(JsonNode paths) {
+        List<Compiled> result = new ArrayList<>();
         for (Map.Entry<String, JsonNode> entry : paths.properties()) {
             Set<String> methods = new LinkedHashSet<>();
             entry.getValue().fieldNames().forEachRemaining(name -> {
@@ -107,20 +108,9 @@ public class ContractDocument {
                 literals += open - i;
                 i = template.indexOf('}', open) + 1;
             }
-            result.add(new Route(template, Pattern.compile(regex.toString()), Set.copyOf(methods), literals));
+            result.add(new Compiled(new Route(template, Set.copyOf(methods)), Pattern.compile(regex.toString()), literals));
         }
-        result.sort(Comparator.comparingInt(Route::literals).reversed());
+        result.sort(Comparator.comparingInt(Compiled::literals).reversed());
         return List.copyOf(result);
-    }
-
-    /**
-     * Declared methods of a route in a stable order for the {@code Allow} header.
-     *
-     * @param route route
-     * @return comma-separated methods
-     */
-    public static String allow(Route route) {
-        List<String> order = List.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE");
-        return String.join(", ", order.stream().filter(route.methods()::contains).toList());
     }
 }

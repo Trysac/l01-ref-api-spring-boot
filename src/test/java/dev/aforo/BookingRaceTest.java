@@ -108,6 +108,7 @@ class BookingRaceTest extends ApiTestSupport {
         assertThat(availability.path("waitlistTaken").asInt()).isEqualTo(25);
         JsonNode waitlist = get(org(NORTHWIND) + "/events/" + event + "/bookings?status=waitlisted&limit=100", ava)
                 .json().path("data");
+        assertThat(waitlist).hasSize(25);
         for (int i = 0; i < waitlist.size(); i++) {
             assertThat(waitlist.get(i).path("waitlistPosition").asInt()).isEqualTo(i + 1);
         }

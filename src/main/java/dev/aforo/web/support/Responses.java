@@ -53,6 +53,24 @@ public final class Responses {
     }
 
     /**
+     * A creation whose body shows a secret once (webhook secret, calendar token): never cached
+     * (security review F-03).
+     *
+     * @param location path of the created resource
+     * @param tagged   body and ETag, or null ETag
+     * @param body     body when there is no ETag
+     * @return 201 with JSON, Location and {@code Cache-Control: no-store}
+     */
+    public static ResponseEntity<byte[]> createdNoStore(String location, Tagged<?> tagged, Object body) {
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(201).header(HttpHeaders.LOCATION, location)
+                .header(HttpHeaders.CACHE_CONTROL, "no-store").contentType(MediaType.APPLICATION_JSON);
+        if (tagged != null) {
+            return builder.eTag(tagged.etag()).body(Json.bytes(tagged.body()));
+        }
+        return builder.body(Json.bytes(body));
+    }
+
+    /**
      * Token responses carry {@code Cache-Control: no-store} (spec §3.7).
      *
      * @param status 200 or 201

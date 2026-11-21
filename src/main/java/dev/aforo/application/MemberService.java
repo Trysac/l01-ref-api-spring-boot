@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -87,8 +88,16 @@ public class MemberService {
         if (memberships.findByOrgIdAndUserId(tenant.orgId(), user.getId()).isPresent()) {
             throw ApiException.of(ProblemCode.MEMBER_EXISTS);
         }
-        MembershipEntity membership = memberships.saveAndFlush(
-                new MembershipEntity(UUID.randomUUID(), tenant.orgId(), user.getId(), role, clock.now()));
+        MembershipEntity membership;
+        try {
+            membership = memberships.saveAndFlush(
+                    new MembershipEntity(UUID.randomUUID(), tenant.orgId(), user.getId(), role, clock.now()));
+        } catch (DataIntegrityViolationException e) {
+            if (UniqueViolations.of(e, "memberships_org_user_uq")) {
+                throw ApiException.of(ProblemCode.MEMBER_EXISTS);
+            }
+            throw e;
+        }
         Views.Membership view = Views.Membership.of(membership, user);
         audit.record(tenant.orgId(), caller.userId(), "membership.create", "membership", membership.getId(), null,
                 view, caller.traceId());
@@ -137,6 +146,7 @@ public class MemberService {
         JsonNode json = body.read("MembershipUpdate");
         Role next = Role.fromWire(json.get("role").asText()).orElseThrow();
         orgs.lockById(tenant.orgId());
+        requireOwnerAfterLock(tenant);
         MembershipEntity membership = memberships.findByOrgIdAndUserId(tenant.orgId(), target)
                 .orElseThrow(TenantAccess::notFound);
         long owners = memberships.countByOrgIdAndRole(tenant.orgId(), Role.OWNER);
@@ -174,6 +184,7 @@ public class MemberService {
         tenant.requireOwner();
         Preconditions.checkHeaderShape("If-Match", ifMatch);
         orgs.lockById(tenant.orgId());
+        requireOwnerAfterLock(tenant);
         MembershipEntity membership = memberships.findByOrgIdAndUserId(tenant.orgId(), target)
                 .orElseThrow(TenantAccess::notFound);
         long owners = memberships.countByOrgIdAndRole(tenant.orgId(), Role.OWNER);
@@ -186,6 +197,15 @@ public class MemberService {
         memberships.delete(membership);
         audit.record(tenant.orgId(), caller.userId(), "membership.delete", "membership", membership.getId(), before,
                 null, caller.traceId());
+    }
+
+    /**
+     * The role read before the organization lock may be stale (a concurrent demotion of the
+     * caller): authorize again on a fresh read once the lock is held.
+     */
+    private void requireOwnerAfterLock(TenantAccess.Tenant tenant) {
+        Role role = memberships.findRole(tenant.orgId(), tenant.userId()).orElseThrow(TenantAccess::notFound);
+        new TenantAccess.Tenant(tenant.orgId(), tenant.userId(), role).requireOwner();
     }
 
     private Tagged<Views.Membership> tagged(MembershipEntity membership) {

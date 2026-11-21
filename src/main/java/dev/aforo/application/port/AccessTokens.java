@@ -1,5 +1,6 @@
 package dev.aforo.application.port;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,4 +21,7 @@ public interface AccessTokens {
      * @return the subject when the token is valid (signature, alg, kid, exp), empty otherwise
      */
     Optional<UUID> verify(String token);
+
+    /** @return the public JWKS document ({@code /.well-known/jwks.json}) */
+    Map<String, Object> jwks();
 }

@@ -14,6 +14,11 @@ java {
     }
 }
 
+springBoot {
+    // META-INF/build-info.properties: the version reported by /readyz.
+    buildInfo()
+}
+
 repositories {
     mavenCentral()
 }
@@ -29,6 +34,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("io.micrometer:micrometer-registry-prometheus")
+    implementation("org.springframework.boot:spring-boot-starter-opentelemetry")
     implementation("com.nimbusds:nimbus-jose-jwt:10.5")
     implementation("org.bouncycastle:bcprov-jdk18on:1.82")
     implementation("com.networknt:json-schema-validator:1.5.9")

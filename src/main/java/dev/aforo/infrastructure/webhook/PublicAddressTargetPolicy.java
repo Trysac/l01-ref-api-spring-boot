@@ -22,6 +22,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class PublicAddressTargetPolicy implements WebhookTargetPolicy {
 
+    /** Upper bound of one DNS resolution. */
+    static final long DNS_TIMEOUT_MS = 3000;
+
     private final AforoRuntime runtime;
     private final Resolver resolver;
 
@@ -34,7 +37,7 @@ public class PublicAddressTargetPolicy implements WebhookTargetPolicy {
     /** @param runtime test mode switch */
     @Autowired
     public PublicAddressTargetPolicy(AforoRuntime runtime) {
-        this(runtime, InetAddress::getAllByName);
+        this(runtime, PublicAddressTargetPolicy::resolveWithTimeout);
     }
 
     PublicAddressTargetPolicy(AforoRuntime runtime, Resolver resolver) {
@@ -76,6 +79,22 @@ public class PublicAddressTargetPolicy implements WebhookTargetPolicy {
         }
     }
 
+    /** DNS resolution bound to {@value #DNS_TIMEOUT_MS} ms (the JDK resolver has no timeout of its own). */
+    static InetAddress[] resolveWithTimeout(String host) throws UnknownHostException {
+        java.util.concurrent.FutureTask<InetAddress[]> lookup =
+                new java.util.concurrent.FutureTask<>(() -> InetAddress.getAllByName(host));
+        Thread.ofVirtual().start(lookup);
+        try {
+            return lookup.get(DNS_TIMEOUT_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new UnknownHostException(host);
+        } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {
+            lookup.cancel(true);
+            throw new UnknownHostException(host);
+        }
+    }
+
     /**
      * @param address an address
      * @return true when it is globally routable
@@ -106,7 +125,16 @@ public class PublicAddressTargetPolicy implements WebhookTargetPolicy {
             if ((first & 0xfe) == 0xfc) {
                 return false;
             }
-            if (first == 0x20 && (b[1] & 0xff) == 0x01 && (b[2] & 0xff) == 0x0d && (b[3] & 0xff) == 0xb8) {
+            int second = b[1] & 0xff;
+            int third = b[2] & 0xff;
+            int fourth = b[3] & 0xff;
+            if (first == 0x20 && second == 0x02) {
+                return false; // 6to4 2002::/16 embeds an IPv4 address
+            }
+            if (first == 0x20 && second == 0x01 && (third == 0x0d && fourth == 0xb8 // documentation 2001:db8::/32
+                    || third == 0 && fourth == 0 // Teredo 2001::/32
+                    || third == 0 && fourth == 0x02 && b[4] == 0 && b[5] == 0 // benchmarking 2001:2::/48
+                    || third == 0 && (fourth & 0xf0) == 0x10)) { // ORCHID 2001:10::/28
                 return false;
             }
             boolean mapped = true;

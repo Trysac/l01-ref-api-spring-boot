@@ -158,6 +158,15 @@ public class BookingService {
         idempotency.complete(rejected.userId(), rejected.key(), rejected.problem().status(), body);
     }
 
+    /**
+     * Frees the key of a {@link Rejected} outcome whose recording failed, so the client can retry.
+     *
+     * @param rejected the outcome
+     */
+    public void release(Rejected rejected) {
+        idempotency.release(rejected.userId(), rejected.key());
+    }
+
     private Outcome decide(Caller caller, TenantAccess.Tenant tenant, UUID eventId, UUID key, int seats) {
         EventEntity event = events.lockByIdAndOrgId(eventId, tenant.orgId()).orElseThrow(TenantAccess::notFound);
         Instant now = clock.now();

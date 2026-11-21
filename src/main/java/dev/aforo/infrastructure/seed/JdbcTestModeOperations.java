@@ -70,17 +70,6 @@ public class JdbcTestModeOperations implements TestModeOperations {
         rateLimiter.clear();
     }
 
-    /** @return true when there is no organization yet (fresh local-lite database) */
-    public boolean isEmpty() {
-        Integer count = jdbc.queryForObject("select count(*) from " + SCHEMA + "organizations", Integer.class);
-        return count == null || count == 0;
-    }
-
-    /** Loads the seed into an empty database. */
-    public void loadSeed() {
-        tx.executeWithoutResult(status -> insertSeed());
-    }
-
     @Override
     public String seedPasswordHash() {
         String hash = seedHash;

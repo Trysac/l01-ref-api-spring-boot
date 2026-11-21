@@ -18,11 +18,32 @@ class FilterHelpersTest {
 
     @Test
     void traceIdComesFromAValidTraceparent() {
-        assertThat(CorrelationFilter.traceId("00-abcdefabcdefabcdefabcdefabcdef12-1234567890abcdef-01"))
+        assertThat(CorrelationFilter.traceId("00-abcdefabcdefabcdefabcdefabcdef12-1234567890abcdef-01", null))
                 .isEqualTo("abcdefabcdefabcdefabcdefabcdef12");
-        assertThat(CorrelationFilter.traceId("00-00000000000000000000000000000000-1234567890abcdef-01"))
+        assertThat(CorrelationFilter.traceId("00-00000000000000000000000000000000-1234567890abcdef-01", null))
                 .matches("^[0-9a-f]{32}$").isNotEqualTo("0".repeat(32));
-        assertThat(CorrelationFilter.traceId(null)).matches("^[0-9a-f]{32}$");
+        assertThat(CorrelationFilter.traceId(null, null)).matches("^[0-9a-f]{32}$");
+        assertThat(CorrelationFilter.traceId(null, "0123456789abcdef0123456789abcdef"))
+                .isEqualTo("0123456789abcdef0123456789abcdef");
+        assertThat(CorrelationFilter.traceId("00-abcdefabcdefabcdefabcdefabcdef12-1234567890abcdef-01",
+                "0123456789abcdef0123456789abcdef")).isEqualTo("abcdefabcdefabcdefabcdefabcdef12");
+    }
+
+    @Test
+    void aFailureInsideALaterFilterIsAnsweredWithACatalogProblem() throws Exception {
+        CorrelationFilter filter = new CorrelationFilter(new dev.aforo.web.support.ProblemWriter(), () -> null);
+        org.springframework.mock.web.MockHttpServletRequest request =
+                new org.springframework.mock.web.MockHttpServletRequest("GET", "/api/v1/me");
+        request.addHeader("X-Request-Id", "req-a8");
+        org.springframework.mock.web.MockHttpServletResponse response =
+                new org.springframework.mock.web.MockHttpServletResponse();
+        filter.doFilter(request, response, (req, res) -> {
+            throw new IllegalStateException("database down");
+        });
+        assertThat(response.getStatus()).isEqualTo(500);
+        assertThat(response.getContentType()).isEqualTo("application/problem+json");
+        assertThat(response.getContentAsString()).contains("\"code\":\"internal-error\"");
+        assertThat(response.getHeader("X-Request-Id")).isEqualTo("req-a8");
     }
 
     @Test
