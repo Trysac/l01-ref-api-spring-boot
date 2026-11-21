@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = Path(os.environ.get("AFORO_SPEC_DIR", ROOT / ".aforo-spec"))  # make spec (tag v1.0.0)
-JAVA_HOME = Path(os.environ.get("JAVA_HOME", r"C:\Users\jmgom\.jdks\corretto-25.0.3"))
+JAVA_HOME = Path(os.environ.get("JAVA_HOME", Path.home() / ".jdks" / "corretto-25.0.3"))
 TARGET_PORT, NON_TEST_PORT = 20180, 20181
 
 
@@ -110,7 +110,11 @@ def main() -> int:
     for summary in (SPEC / "evidence").glob("20*/*-L01*"):
         dest = ROOT / "evidence" / summary.parent.name
         dest.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(summary), dest / summary.name)
+        text = summary.read_text(encoding="utf-8")
+        for prefix in (str(SPEC), str(SPEC).replace("\\", "\\\\"), SPEC.as_posix()):
+            text = text.replace(prefix, ".aforo-spec")  # no local user paths in evidence
+        (dest / summary.name).write_text(text, encoding="utf-8", newline="\n")
+        summary.unlink()
     return code
 
 

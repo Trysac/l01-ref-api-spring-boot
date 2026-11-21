@@ -1,7 +1,7 @@
 # l01-ref-api-spring-boot — every validation is local (protocol §3.4); no GitHub Actions.
 SHELL := /bin/sh
 .DEFAULT_GOAL := help
-export JAVA_HOME ?= C:/Users/jmgom/.jdks/corretto-25.0.3
+export JAVA_HOME ?= $(HOME)/.jdks/corretto-25.0.3
 GRADLE := ./gradlew --no-daemon --max-workers=2
 PY ?= python
 SPEC_TAG ?= v1.0.0

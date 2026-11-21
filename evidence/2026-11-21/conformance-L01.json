@@ -168,378 +168,378 @@
       "cases": [
         {
           "id": "HURL-001",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\000-smoke-operational.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\000-smoke-operational.hurl",
           "ok": true,
           "detail": "",
           "seconds": 1.513
         },
         {
           "id": "HURL-002",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\001-test-fingerprint.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\001-test-fingerprint.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.12
         },
         {
           "id": "HURL-003",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\002-test-reset-discards.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\002-test-reset-discards.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.966
         },
         {
           "id": "HURL-004",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\010-auth-register.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\010-auth-register.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.259
         },
         {
           "id": "HURL-005",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\011-auth-login.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\011-auth-login.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.415
         },
         {
           "id": "HURL-006",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\012-auth-refresh-rotation.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\012-auth-refresh-rotation.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.322
         },
         {
           "id": "HURL-007",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\013-auth-logout.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\013-auth-logout.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.204
         },
         {
           "id": "HURL-008",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\014-auth-jwt-rejected.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\014-auth-jwt-rejected.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.106
         },
         {
           "id": "HURL-009",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\020-tenancy-rn11-org.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\020-tenancy-rn11-org.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.286
         },
         {
           "id": "HURL-010",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\021-tenancy-rn11-resources.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\021-tenancy-rn11-resources.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.268
         },
         {
           "id": "HURL-011",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\022-roles-member.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\022-roles-member.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.337
         },
         {
           "id": "HURL-012",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\023-roles-staff.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\023-roles-staff.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.396
         },
         {
           "id": "HURL-013",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\024-error-precedence.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\024-error-precedence.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.314
         },
         {
           "id": "HURL-014",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\030-rn01-draft.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\030-rn01-draft.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.292
         },
         {
           "id": "HURL-015",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\031-rn01-cancelled-finished.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\031-rn01-cancelled-finished.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.195
         },
         {
           "id": "HURL-016",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\032-rn01-publish.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\032-rn01-publish.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.287
         },
         {
           "id": "HURL-017",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\033-rn02-booking-exists.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\033-rn02-booking-exists.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.499
         },
         {
           "id": "HURL-018",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\034-rn03-confirmed.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\034-rn03-confirmed.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.189
         },
         {
           "id": "HURL-019",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\035-rn03-waitlisted.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\035-rn03-waitlisted.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.28
         },
         {
           "id": "HURL-020",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\036-rn03-event-full.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\036-rn03-event-full.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.378
         },
         {
           "id": "HURL-021",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\037-rn04-invariants.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\037-rn04-invariants.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.351
         },
         {
           "id": "HURL-022",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\038-rn05-replay.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\038-rn05-replay.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.229
         },
         {
           "id": "HURL-023",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\039-rn05-recorded-statuses.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\039-rn05-recorded-statuses.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.378
         },
         {
           "id": "HURL-024",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\040-rn06-promotion-fifo.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\040-rn06-promotion-fifo.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.188
         },
         {
           "id": "HURL-025",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\041-rn06-skip-if-not-fits.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\041-rn06-skip-if-not-fits.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.576
         },
         {
           "id": "HURL-026",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\042-rn06-capacity-raise.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\042-rn06-capacity-raise.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.175
         },
         {
           "id": "HURL-027",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\043-rn06-cancel-waitlisted.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\043-rn06-cancel-waitlisted.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.204
         },
         {
           "id": "HURL-028",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\050-rn07-member-cancel.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\050-rn07-member-cancel.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.124
         },
         {
           "id": "HURL-029",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\051-rn07-window-closed.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\051-rn07-window-closed.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.39
         },
         {
           "id": "HURL-030",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\060-rn08-check-in.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\060-rn08-check-in.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.245
         },
         {
           "id": "HURL-031",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\061-rn08-window-closed.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\061-rn08-window-closed.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.189
         },
         {
           "id": "HURL-032",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\070-rn09-if-match.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\070-rn09-if-match.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.159
         },
         {
           "id": "HURL-033",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\071-rn09-capacity-below-taken.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\071-rn09-capacity-below-taken.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.094
         },
         {
           "id": "HURL-034",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\072-rn09-not-editable.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\072-rn09-not-editable.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.197
         },
         {
           "id": "HURL-035",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\073-rn09-start-end.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\073-rn09-start-end.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.124
         },
         {
           "id": "HURL-036",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\074-rn09-if-match-other-resources.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\074-rn09-if-match-other-resources.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.225
         },
         {
           "id": "HURL-037",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\080-rn10-cancel-event.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\080-rn10-cancel-event.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.266
         },
         {
           "id": "HURL-038",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\081-rn10-checked-in-kept.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\081-rn10-checked-in-kept.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.371
         },
         {
           "id": "HURL-039",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\100-rn12-audit-create.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\100-rn12-audit-create.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.242
         },
         {
           "id": "HURL-040",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\101-rn12-audit-promotion.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\101-rn12-audit-promotion.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.137
         },
         {
           "id": "HURL-041",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\110-rn13-csv.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\110-rn13-csv.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.121
         },
         {
           "id": "HURL-042",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\111-rn13-ical.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\111-rn13-ical.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.164
         },
         {
           "id": "HURL-043",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\120-rn14-i18n.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\120-rn14-i18n.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.154
         },
         {
           "id": "HURL-044",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\121-problem-shape.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\121-problem-shape.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.217
         },
         {
           "id": "HURL-045",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\130-conv-pagination.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\130-conv-pagination.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.216
         },
         {
           "id": "HURL-046",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\131-conv-etag.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\131-conv-etag.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.174
         },
         {
           "id": "HURL-047",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\132-conv-availability-304.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\132-conv-availability-304.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.142
         },
         {
           "id": "HURL-048",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\140-conv-request-id.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\140-conv-request-id.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.123
         },
         {
           "id": "HURL-049",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\150-conv-rate-limit-login.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\150-conv-rate-limit-login.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.642
         },
         {
           "id": "HURL-050",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\160-conv-webhooks-api.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\160-conv-webhooks-api.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.274
         },
         {
           "id": "HURL-051",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\170-conv-members.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\170-conv-members.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.223
         },
         {
           "id": "HURL-052",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\180-conv-orgs-venues.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\180-conv-orgs-venues.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.173
         },
         {
           "id": "HURL-053",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\190-conv-events-list-time.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\190-conv-events-list-time.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.266
         },
         {
           "id": "HURL-054",
-          "name": "C:\\Users\\jmgom\\dev\\portafolio\\l01-ref-api-spring-boot\\.aforo-spec\\conformance\\hurl\\191-conv-method-not-allowed.hurl",
+          "name": ".aforo-spec\\conformance\\hurl\\191-conv-method-not-allowed.hurl",
           "ok": true,
           "detail": "",
           "seconds": 0.078
