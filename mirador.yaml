@@ -1,5 +1,5 @@
 schema: mirador.v1
 code: "L01"
 name: Aforo API Spring Boot
-phase: F5
-phase_goal: "Hardening: reviews, docs, release"
+phase: F6
+phase_goal: "Released 1.0.0; publication and Docker phase wait on Miguel"

@@ -5,7 +5,7 @@
   "kind": "api",
   "date": "2026-11-21",
   "specVersion": "1.0.0",
-  "commit": "f36503b",
+  "commit": "e37bc93",
   "runner": "local Windows 11, Intel Core Ultra 7, 32 GB, JDK 25.0.3, H2 local-lite (PostgreSQL pending Docker phase)",
   "runs": 1,
   "indicative": true,
@@ -21,7 +21,26 @@
     "e2ePassPct": null
   },
   "code": {
-    "coveragePct": 94.2
+    "coveragePct": 94.0
   },
-  "notes": "First run of the pilot on local-lite (H2). ZAP, PostgreSQL 18 and runtime metrics wait for the Docker phase."
+  "notes": "First run of the pilot on local-lite (H2). ZAP, PostgreSQL 18 and runtime metrics wait for the Docker phase.",
+  "factory": {
+    "schema": "factory-run.v1",
+    "buildOrder": 1,
+    "model": "claude-opus-5-5",
+    "tokenSource": "ccusage",
+    "tokensInput": 768,
+    "tokensOutput": 575890,
+    "tokensCacheRead": 166064630,
+    "tokensCacheCreation": 1936345,
+    "costUsd": 54.84,
+    "costBasis": "api-equivalent",
+    "wallClockMinutes": 130,
+    "sessions": 1,
+    "errors": 10,
+    "humanInterventions": 0,
+    "defectsAfterMerge": 0,
+    "estimated": true,
+    "estimationMethod": "difference of two cumulative ccusage readings of the shared orchestrator session (2026-11-21T01:01 minus the r1-aforo-spec reading at 2026-11-20T22:00); the ~15 min of r1-aforo-spec closure after that reading are attributed to L01"
+  }
 }
