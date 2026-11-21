@@ -105,6 +105,12 @@ def main() -> int:
     reports.mkdir(parents=True, exist_ok=True)
     for junit in (SPEC / "reports").glob("junit-*.xml"):
         shutil.copy2(junit, reports / junit.name)
+    # Full runs write their summary into the clone's evidence/<date>/: move it here so the
+    # pinned checkout stays clean and the evidence lives with this implementation.
+    for summary in (SPEC / "evidence").glob("20*/*-L01*"):
+        dest = ROOT / "evidence" / summary.parent.name
+        dest.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(summary), dest / summary.name)
     return code
 
 
