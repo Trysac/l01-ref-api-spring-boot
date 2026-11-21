@@ -27,7 +27,7 @@ in code, and by the partial unique index on PostgreSQL.
 - Bad: one hot event serializes its bookings (throughput bounded by one row), and the lock is
   held during the transaction, so it must stay short (no remote calls: webhooks go through the
   outbox). Under 300 virtual threads the bottleneck is the connection pool (Hikari 20).
-- The `@Version` column still exists for ETags and `If-Match`, not for booking concurrency.
+- The `version` column feeds ETags and `If-Match`; it is not used for optimistic locking.
 
 ## Validation
 The race layer of the conformance suite (RACE-01..05) and an in-repo race test with 500

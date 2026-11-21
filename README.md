@@ -19,7 +19,7 @@ pessimistic lock on the event row.
 | Schemathesis (500 examples per operation) | 0 failures |
 | Security layer (roles, tenants, JWT forgeries, rate limits, CSV, test mode) | 135/135 |
 | Webhooks · Newman | 5/5 · 98/98 |
-| Own tests · line coverage | 105 tests · 94.2 % (JaCoCo, gate 85 %) |
+| Own tests · line coverage | 125 tests · 94.0 % (JaCoCo, gate 85 %) |
 | In-repo race (500 virtual threads) | exact 50 / 25 / 425 |
 | OWASP ZAP · PostgreSQL 18 run | pending the Docker phase |
 <!-- metrics:end -->

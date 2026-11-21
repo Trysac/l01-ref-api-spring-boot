@@ -19,7 +19,7 @@ se toma con un bloqueo pesimista sobre la fila del evento.
 | Schemathesis (500 ejemplos por operación) | 0 fallos |
 | Capa de seguridad (roles, inquilinos, JWT falsificados, límites, CSV, modo prueba) | 135/135 |
 | Webhooks · Newman | 5/5 · 98/98 |
-| Pruebas propias · cobertura de líneas | 105 pruebas · 94,2 % (JaCoCo, umbral 85 %) |
+| Pruebas propias · cobertura de líneas | 125 pruebas · 94,0 % (JaCoCo, umbral 85 %) |
 | Carrera propia (500 hilos virtuales) | exacta 50 / 25 / 425 |
 | OWASP ZAP · corrida en PostgreSQL 18 | pendientes de la fase Docker |
 <!-- metrics:end -->
