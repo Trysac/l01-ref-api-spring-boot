@@ -29,4 +29,5 @@
 - 14 new or changed tests failed first, then passed. The first `make ci` failed Hurl `172`:
   the acceptance's `membership.create` audit needs the user id as `resourceId`. Fixed; `make
   ci` green (147 own tests, 94.4 % lines, fast suite 273/273).
-
+- Full profile 379/379 on 993dac7 (acceptance 63, security 148, webhooks 6, race 5, contract
+  51, newman 106); `SEC-ENUM-01` passes. Released v1.1.0.

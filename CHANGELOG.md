@@ -34,6 +34,12 @@ RN-15). The API of this implementation changes (`addMember` answers `202`), henc
 - Table `invitations` (migration V5, H2 and PostgreSQL); `POST /__test__/reset` clears it and
   the `invite` counters; `POST /__test__/users` still creates memberships directly.
 
+### Verified
+- Aforo conformance suite 2.0.0, full profile on 993dac7: 379/379 (Hurl 63/63, security 148
+  including `SEC-ENUM-01`, webhooks 6, race 5, Schemathesis 51 operations with 0 failures,
+  Newman 106).
+- 147 own tests, 94.4 % line coverage (gate 85 %); `make ci` green.
+
 ## [1.0.1] — 2026-11-21
 
 Follows the Aforo contract 1.1.0 (`r1-aforo-spec` tag `v1.1.0`, spec issues #7 and #15-#18).
