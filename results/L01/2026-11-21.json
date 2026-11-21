@@ -1,0 +1,27 @@
+{
+  "schema": "r1-bench.v1",
+  "id": "L01",
+  "name": "Aforo API · Java / Spring Boot",
+  "kind": "api",
+  "date": "2026-11-21",
+  "specVersion": "1.0.0",
+  "commit": "f36503b",
+  "runner": "local Windows 11, Intel Core Ultra 7, 32 GB, JDK 25.0.3, H2 local-lite (PostgreSQL pending Docker phase)",
+  "runs": 1,
+  "indicative": true,
+  "concurrencyStrategy": "row-lock-select-for-update",
+  "adr": "docs/adr/0001-pessimistic-row-lock.md",
+  "conformance": {
+    "hurlPassPct": 100.0,
+    "hurlTotal": 54,
+    "schemathesisFailures": 0,
+    "raceInvariantsExact": true,
+    "zapHighAlerts": null,
+    "securityPassPct": 100.0,
+    "e2ePassPct": null
+  },
+  "code": {
+    "coveragePct": 94.2
+  },
+  "notes": "First run of the pilot on local-lite (H2). ZAP, PostgreSQL 18 and runtime metrics wait for the Docker phase."
+}

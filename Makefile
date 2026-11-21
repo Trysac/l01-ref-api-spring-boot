@@ -6,7 +6,7 @@ GRADLE := ./gradlew --no-daemon --max-workers=2
 PY ?= python
 SPEC_TAG ?= v1.0.0
 
-.PHONY: help setup spec ci e2e eval load run run-prod test conformance report
+.PHONY: help setup spec ci e2e eval load run seed bench test conformance report
 
 help: ## List targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-14s %s\n", $$1, $$2}'
@@ -36,6 +36,12 @@ load: ## Race layer only
 
 run: ## Run in test mode on 127.0.0.1:20180 (fixed clock, in-memory H2)
 	AFORO_TEST_MODE=true AFORO_CLOCK_FIXED=2027-03-01T12:00:00Z SERVER_PORT=20180 $(GRADLE) bootRun
+
+seed: ## Reset the running test-mode instance on 20180 to the frozen seed
+	curl -fsS -X POST http://127.0.0.1:20180/__test__/reset
+
+bench: ## Race bench (300 clients on 50 seats) against a fresh jar, result in evidence/
+	$(PY) scripts/run_ci.py load
 
 conformance: ## Run the suite against TARGET and NON_TEST (any implementation)
 	cd .aforo-spec && uv run --frozen aforo-conformance run --target $(TARGET) --non-test-target $(NON_TEST) --label L01

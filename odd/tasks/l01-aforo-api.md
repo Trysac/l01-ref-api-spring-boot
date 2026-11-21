@@ -29,12 +29,13 @@ Sources: `00a/01-planificacion/27b-portafolio-fichas/L01-ref-api-spring-boot.md`
 | T2 | Foundation: schema, entities, seed loader, clock, errors, test mode, health | S3, S6, S7, S8 | delegated | done (78 tests) | 8110b6f |
 | T3 | Auth: register, login, refresh rotation, JWKS, argon2id, rate limits | S10 | delegated | done | 8110b6f |
 | T4 | Orgs, members, venues, events with ETag and RBAC | S3, S7, S10 | delegated | done | 8110b6f |
-| T5 | Bookings: FOR UPDATE, idempotency, waitlist, promotion, check-in, CSV | S3, S4, S9 | delegated | in-progress | |
-| T6 | Outbox and webhooks (SKIP LOCKED), audit, iCal, metrics | S3 | delegated | pending | |
-| T7 | Conformance green (fast and full) and spec issues | S11, S12 | inline | pending | |
-| T8 | README EN/ES, ADRs, manifest, reviews, release | S13, S14 | inline | pending | |
+| T5 | Bookings: FOR UPDATE, idempotency, waitlist, promotion, check-in, CSV | S3, S4, S9 | delegated | done (500-thread race exact) | c9d853f |
+| T6 | Outbox and webhooks (SKIP LOCKED), audit, iCal, metrics | S3 | delegated | done (105 tests, 94.2 % lines) | c9d853f |
+| T7 | Conformance green (fast and full) and spec issues | S11, S12 | inline | done (344/344 full, issues #1-#18) | f36503b |
+| T8 | README EN/ES, ADRs, manifest, reviews, release | S13, S14 | inline | in-progress | 3257777, f36503b |
 
 ## Log
 - L1 (2026-11-20) Request (portfolio manager, relaying Miguel's decision), verbatim: "Siguiente en tu línea: L01 · Aforo API · Java / Spring Boot (piloto R1). Trabaja en una carpeta y un repo nuevos, sin tocar r1-aforo-spec salvo para leerlo como contrato. [...] Mismas reglas: autonomía total, sin Docker (Postgres real va a docker-phase), devlog nuevo desde el primer minuto, merge directo a main con validación local, Gradle con --max-workers=2 --no-daemon. Avísame al crear el repo y al cumplir el §9."
 - L2 (2026-11-20) Toolchain: JDK Corretto 25.0.3 already in `~/.jdks` (used through JAVA_HOME and `org.gradle.java.installations.paths`, nothing installed globally); Gradle 9.7.1 from the local wrapper cache; spec consumed from a local clone pinned to `v1.0.0` in `.aforo-spec/` (git-ignored), so r1-aforo-spec is only read.
 - L3 (2026-11-20) Part A done (8110b6f): 78 tests, 16/54 Hurl. Pilot duty: issues Trysac/r1-aforo-spec#1-#11 filed. Part B delegated to the same writer.
+- L4 (2026-11-21) Part B done (c9d853f). Full conformance 344/344 (race 50/25/225 exact, Schemathesis 500 examples, Newman 98). Independent reviews running.

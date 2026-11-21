@@ -1,7 +1,7 @@
 # Aforo API Spring Boot — state
 
-Last update: 2026-11-20 (repository bootstrapped: Gradle, tracking, devlog, pinned spec)
-Phase: F1 — Bootstrap and foundation
+Last update: 2026-11-21 (all 41 operations done; full conformance 344/344; reviews in progress)
+Phase: F5 — Hardening: reviews, docs, release
 
 ## Waiting on Miguel
 - Authorize Docker for PostgreSQL 18 integration tests, compose stack, images and ZAP (since 2026-11-20; ref odd/tasks/docker-phase.md D1-D4)
@@ -10,7 +10,7 @@ Phase: F1 — Bootstrap and foundation
 none
 
 ## Next step
-- Foundation: schema, entities, seed loader, errors, test mode (odd/tasks/l01-aforo-api.md T2).
+- Resolve review findings, README EN/ES, release v1.0.0 (odd/tasks/l01-aforo-api.md T8).
 
 ## Blocks
 | Block | Content | Status | Verify |

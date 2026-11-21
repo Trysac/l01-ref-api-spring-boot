@@ -15,9 +15,9 @@ concurrencyStrategy:
   adr: docs/adr/0001-pessimistic-row-lock.md
   notes: "SELECT ... FOR UPDATE on the event row; FIFO promotion in the same transaction"
 commands:
-  up: docker compose up -d --wait
-  seed: make run
+  up: make run  # local-lite on H2; compose.yaml with PostgreSQL 18 in the Docker phase (D2)
+  seed: make seed
   test: make test
   conformance: make e2e
-  bench: make load
+  bench: make bench
 port: 8080

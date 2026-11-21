@@ -1,5 +1,5 @@
 schema: mirador.v1
 code: "L01"
 name: Aforo API Spring Boot
-phase: F1
-phase_goal: "Bootstrap and foundation"
+phase: F5
+phase_goal: "Hardening: reviews, docs, release"
