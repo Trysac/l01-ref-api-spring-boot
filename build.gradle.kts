@@ -68,3 +68,49 @@ tasks.jacocoTestCoverageVerification {
         rule { limit { minimum = "0.85".toBigDecimal() } }
     }
 }
+
+// Contract resources inside the app (the app must run without the .aforo-spec clone).
+// `syncContract` copies them from the pinned clone; `checkContract` (part of `check`) fails
+// when the copies differ from the clone, and is skipped when the clone is absent.
+val contractSource = layout.projectDirectory.dir(".aforo-spec/contract")
+val contractTarget = layout.projectDirectory.dir("src/main/resources/aforo")
+val contractFiles = mapOf(
+    "openapi.yaml" to "openapi.yaml",
+    "problems.yaml" to "problems.yaml",
+    "seed/seed-v1.json" to "seed-v1.json",
+)
+
+tasks.register("syncContract") {
+    group = "contract"
+    description = "Copies openapi.yaml, problems.yaml and seed-v1.json from .aforo-spec/contract."
+    val source = contractSource.asFile
+    val target = contractTarget.asFile
+    doLast {
+        target.mkdirs()
+        contractFiles.forEach { (from, to) ->
+            source.resolve(from).copyTo(target.resolve(to), overwrite = true)
+        }
+    }
+}
+
+val checkContract = tasks.register("checkContract") {
+    group = "verification"
+    description = "Fails when the contract copies in src/main/resources/aforo differ from .aforo-spec."
+    val source = contractSource.asFile
+    val target = contractTarget.asFile
+    doLast {
+        if (!source.isDirectory) {
+            logger.warn("checkContract skipped: ${source} not found (run `make spec`)")
+            return@doLast
+        }
+        val stale = contractFiles.filter { (from, to) ->
+            val copy = target.resolve(to)
+            !copy.isFile || !copy.readBytes().contentEquals(source.resolve(from).readBytes())
+        }
+        if (stale.isNotEmpty()) {
+            throw GradleException("Contract copies are stale: ${stale.values}. Run ./gradlew syncContract")
+        }
+    }
+}
+
+tasks.named("check") { dependsOn(checkContract) }

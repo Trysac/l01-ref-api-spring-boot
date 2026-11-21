@@ -1,0 +1,64 @@
+# Aforo API. Every value can be overridden by environment variables (relaxed binding), e.g.
+# SERVER_PORT, SERVER_ADDRESS, SPRING_DATASOURCE_URL, AFORO_TEST_MODE, AFORO_CLOCK_FIXED.
+spring:
+  application:
+    name: aforo
+  main:
+    banner-mode: off
+  threads:
+    virtual:
+      enabled: true
+  # Local-lite: H2 in memory in PostgreSQL mode, same Flyway schema as PostgreSQL 18.
+  datasource:
+    url: jdbc:h2:mem:aforo;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 20
+  flyway:
+    locations: classpath:db/migration/{vendor}
+    schemas: aforo
+    default-schema: aforo
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate.default_schema: aforo
+      hibernate.jdbc.batch_size: 50
+      hibernate.order_inserts: true
+      hibernate.jdbc.time_zone: UTC
+  web:
+    resources:
+      add-mappings: false
+  mvc:
+    problemdetails:
+      enabled: false
+
+server:
+  port: ${SERVER_PORT:8080}
+  # Loopback by default: test mode refuses any other bind address (spec §3.9).
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  error:
+    whitelabel:
+      enabled: false
+  tomcat:
+    max-swallow-size: 128KB
+
+management:
+  endpoints:
+    access:
+      default: none
+    web:
+      exposure:
+        include: ""
+
+aforo:
+  test-mode: ${AFORO_TEST_MODE:false}
+  clock-fixed: ${AFORO_CLOCK_FIXED:}
+  trusted-proxies: ${AFORO_TRUSTED_PROXIES:}
+  secret-key: ${AFORO_SECRET_KEY:}
+
+logging:
+  level:
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: error

@@ -1,0 +1,103 @@
+package dev.aforo.web.filter;
+
+import dev.aforo.web.support.RequestContext;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.security.SecureRandom;
+import java.util.HexFormat;
+import java.util.Locale;
+import java.util.UUID;
+import java.util.regex.Pattern;
+import org.slf4j.MDC;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+/**
+ * First filter (spec §3.7): echoes or generates {@code X-Request-Id}, takes the trace id from a
+ * valid W3C {@code traceparent} (or generates one), negotiates the problem language from
+ * {@code Accept-Language} (RN-14) and sets {@code X-Content-Type-Options: nosniff}.
+ */
+public class CorrelationFilter extends OncePerRequestFilter {
+
+    private static final Pattern TRACEPARENT =
+            Pattern.compile("^[0-9a-f]{2}-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$");
+    private static final Pattern REQUEST_ID = Pattern.compile("^[\\x21-\\x7e]{1,128}$");
+    private static final String ZERO_TRACE = "0".repeat(32);
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+        String requestId = request.getHeader("X-Request-Id");
+        if (requestId == null || !REQUEST_ID.matcher(requestId).matches()) {
+            requestId = UUID.randomUUID().toString();
+        }
+        String traceId = traceId(request.getHeader("traceparent"));
+        request.setAttribute(RequestContext.REQUEST_ID, requestId);
+        request.setAttribute(RequestContext.TRACE_ID, traceId);
+        request.setAttribute(RequestContext.LANGUAGE, language(request.getHeader("Accept-Language")));
+        response.setHeader("X-Request-Id", requestId);
+        response.setHeader("X-Content-Type-Options", "nosniff");
+        MDC.put("requestId", requestId);
+        MDC.put("traceId", traceId);
+        try {
+            chain.doFilter(request, response);
+        } finally {
+            MDC.remove("requestId");
+            MDC.remove("traceId");
+        }
+    }
+
+    /**
+     * @param traceparent header value or null
+     * @return the trace id of a valid header, a fresh random one otherwise
+     */
+    static String traceId(String traceparent) {
+        if (traceparent != null) {
+            var matcher = TRACEPARENT.matcher(traceparent.trim());
+            if (matcher.matches() && !matcher.group(1).equals(ZERO_TRACE) && !traceparent.startsWith("ff")) {
+                return matcher.group(1);
+            }
+        }
+        byte[] bytes = new byte[16];
+        RANDOM.nextBytes(bytes);
+        return HexFormat.of().formatHex(bytes);
+    }
+
+    /**
+     * First supported tag wins, in header order (tags with {@code q=0} are skipped); default en.
+     *
+     * @param header Accept-Language or null
+     * @return {@code es} or {@code en}
+     */
+    static String language(String header) {
+        if (header == null) {
+            return "en";
+        }
+        for (String part : header.split(",")) {
+            String[] pieces = part.trim().split(";");
+            String tag = pieces[0].trim().toLowerCase(Locale.ROOT);
+            boolean excluded = false;
+            for (int i = 1; i < pieces.length; i++) {
+                String param = pieces[i].trim();
+                if (param.startsWith("q=")) {
+                    try {
+                        excluded = Double.parseDouble(param.substring(2)) <= 0;
+                    } catch (NumberFormatException e) {
+                        excluded = true;
+                    }
+                }
+            }
+            if (excluded) {
+                continue;
+            }
+            String primary = tag.split("-")[0];
+            if (primary.equals("es") || primary.equals("en")) {
+                return primary;
+            }
+        }
+        return "en";
+    }
+}
