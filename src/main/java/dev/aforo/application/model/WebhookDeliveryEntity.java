@@ -8,8 +8,9 @@ import java.util.UUID;
 
 /**
  * One notification to one subscription and its attempts. Rows are written in the transaction of
- * the change (transactional outbox) and sent by the in-process dispatcher. Attempt times use the
- * real clock (spec §3.8).
+ * the change (transactional outbox) and sent by the in-process dispatcher. The wire times
+ * {@code lastAttemptAt} and {@code nextAttemptAt} use the business clock (spec §3.8, 1.1 #17);
+ * only {@code dueAt}, when the dispatcher actually runs the attempt, uses the real clock.
  */
 @Entity
 @Table(name = "webhook_deliveries")
@@ -46,6 +47,8 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
     private Instant lastAttemptAt;
     @Column(name = "next_attempt_at")
     private Instant nextAttemptAt;
+    @Column(name = "due_at")
+    private Instant dueAt;
     @Column(name = "locked_until")
     private Instant lockedUntil;
     @Column(name = "redeliver_requested", nullable = false)
@@ -86,7 +89,8 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
         this.payload = payload;
         this.status = "pending";
         this.createdAt = createdAt;
-        this.nextAttemptAt = dueAt;
+        this.nextAttemptAt = createdAt;
+        this.dueAt = dueAt;
         this.traceId = traceId;
     }
 
@@ -94,13 +98,15 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
      * Queues one immediate manual attempt. While an attempt is in flight the request is kept
      * and served when that attempt completes.
      *
-     * @param now real clock
+     * @param now      real clock (scheduling and lease)
+     * @param business business clock (wire {@code nextAttemptAt})
      */
-    public void requestRedelivery(Instant now) {
+    public void requestRedelivery(Instant now, Instant business) {
         this.redeliverRequested = true;
         if (lockedUntil == null || !lockedUntil.isAfter(now)) {
             this.status = "pending";
-            this.nextAttemptAt = now;
+            this.nextAttemptAt = business;
+            this.dueAt = now;
         }
     }
 
@@ -126,10 +132,12 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
      * @param manual   whether the attempt was a redelivery
      * @param ok       2xx answer
      * @param response HTTP status or null when no answer
-     * @param now      real clock
+     * @param now      real clock (schedules the next attempt)
+     * @param business business clock (wire {@code lastAttemptAt} and {@code nextAttemptAt})
      * @return false when the lease is no longer held and nothing was recorded
      */
-    public boolean complete(Instant lease, boolean manual, boolean ok, Integer response, Instant now) {
+    public boolean complete(Instant lease, boolean manual, boolean ok, Integer response, Instant now,
+                            Instant business) {
         if (lockedUntil == null || !lockedUntil.equals(lease)) {
             return false;
         }
@@ -138,22 +146,27 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
             autoAttempts++;
         }
         responseStatus = response;
-        lastAttemptAt = now;
+        lastAttemptAt = business;
         lockedUntil = null;
         if (ok) {
             status = "succeeded";
             nextAttemptAt = null;
+            dueAt = null;
         } else if (autoAttempts >= MAX_AUTO_ATTEMPTS) {
             status = "failed";
             nextAttemptAt = null;
+            dueAt = null;
         } else {
             status = "pending";
             int retry = Math.max(1, autoAttempts);
-            nextAttemptAt = now.plusSeconds(60L * BACKOFF_MINUTES[Math.min(retry, BACKOFF_MINUTES.length) - 1]);
+            long backoff = 60L * BACKOFF_MINUTES[Math.min(retry, BACKOFF_MINUTES.length) - 1];
+            nextAttemptAt = business.plusSeconds(backoff);
+            dueAt = now.plusSeconds(backoff);
         }
         if (redeliverRequested) {
             status = "pending";
-            nextAttemptAt = now;
+            nextAttemptAt = business;
+            dueAt = now;
         }
         return true;
     }
@@ -204,6 +217,10 @@ public class WebhookDeliveryEntity extends AssignedIdEntity {
 
     public Instant getNextAttemptAt() {
         return nextAttemptAt;
+    }
+
+    public Instant getDueAt() {
+        return dueAt;
     }
 
     public Instant getLockedUntil() {

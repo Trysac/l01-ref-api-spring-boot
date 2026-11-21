@@ -62,10 +62,10 @@ class ReviewUnitTest {
         d.claim(now, first);
         Instant second = now.plusSeconds(120);
         d.claim(now.plusSeconds(61), second);
-        assertThat(d.complete(first, false, true, 204, now)).isFalse();
+        assertThat(d.complete(first, false, true, 204, now, now)).isFalse();
         assertThat(d.getAttempts()).isZero();
-        assertThat(d.complete(second, false, true, 204, now)).isTrue();
+        assertThat(d.complete(second, false, true, 204, now, now)).isTrue();
         assertThat(d.getAttempts()).isEqualTo(1);
-        assertThat(d.complete(second, false, true, 204, now)).isFalse();
+        assertThat(d.complete(second, false, true, 204, now, now)).isFalse();
     }
 }

@@ -9,7 +9,6 @@ import dev.aforo.application.port.VenueRepository;
 import dev.aforo.application.view.Views;
 import dev.aforo.domain.EventStatus;
 import jakarta.persistence.EntityManager;
-import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -24,7 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CalendarService {
 
-    private static final DateTimeFormatter LOCAL = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss");
     private static final DateTimeFormatter UTC = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'")
             .withZone(ZoneOffset.UTC);
 
@@ -66,7 +64,9 @@ public class CalendarService {
     }
 
     /**
-     * Revokes a token (tokens are immutable: no If-Match). Unknown or revoked tokens are 404.
+     * Revokes a token (tokens are immutable: no If-Match). Idempotent (RN-13, spec 1.1 #16): an
+     * already revoked token answers 204 with no second audit entry; an unknown token, one of
+     * another organization or one of another user is 404.
      *
      * @param caller  caller
      * @param orgId   raw organization id
@@ -75,10 +75,15 @@ public class CalendarService {
     @Transactional
     public void revoke(Caller caller, String orgId, String tokenId) {
         TenantAccess.Tenant tenant = access.member(caller, orgId);
-        CalendarTokenEntity token = tokens.findByIdAndOrgId(TenantAccess.id(tokenId), tenant.orgId())
-                .filter(t -> t.getRevokedAt() == null)
+        CalendarTokenEntity token = tokens.lockByIdAndOrgId(TenantAccess.id(tokenId), tenant.orgId())
                 .orElseThrow(TenantAccess::notFound);
         tenant.requireOwner();
+        if (!caller.userId().equals(token.getCreatedBy())) {
+            throw TenantAccess.notFound();
+        }
+        if (token.getRevokedAt() != null) {
+            return;
+        }
         Views.CalendarTokenRecord before = Views.CalendarTokenRecord.of(token);
         token.revoke(clock.now());
         audit.record(tenant.orgId(), caller.userId(), "calendar_token.revoke", "calendar_token", token.getId(), before,
@@ -112,12 +117,12 @@ public class CalendarService {
         line(ics, "CALSCALE:GREGORIAN");
         for (EventEntity event : events) {
             VenueEntity venue = venueById.get(event.getVenueId());
-            ZoneId zone = ZoneId.of(venue.getTimezone());
             line(ics, "BEGIN:VEVENT");
             line(ics, "UID:" + event.getId() + "@aforo");
             line(ics, "DTSTAMP:" + stamp);
-            line(ics, "DTSTART;TZID=" + zone.getId() + ":" + LOCAL.format(event.getStart().atZone(zone)));
-            line(ics, "DTEND;TZID=" + zone.getId() + ":" + LOCAL.format(event.getEnd().atZone(zone)));
+            // UTC with no TZID and no VTIMEZONE (RN-13, spec 1.1 #15): right across DST changes.
+            line(ics, "DTSTART:" + UTC.format(event.getStart()));
+            line(ics, "DTEND:" + UTC.format(event.getEnd()));
             line(ics, "SUMMARY:" + escape(event.getTitle()));
             if (event.getDescription() != null) {
                 line(ics, "DESCRIPTION:" + escape(event.getDescription()));

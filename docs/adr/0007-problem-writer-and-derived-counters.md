@@ -22,6 +22,13 @@ decision already holds the event row lock (ADR-0001).
 
 ## Consequences
 - Good: byte-identical replays; no denormalized counter to repair.
+- Contract 1.1.0 (r1-aforo-spec #18): a replay is identical in its headers too. The
+  `Content-Language` of a recorded `409` is stored with the body
+  (`idempotency_records.response_language`, migration V4) and returned by the replay, whatever
+  the language of the repeated request. Version 1.0.0 took it from the current request, so a
+  replay could say `en` over a Spanish body. `Accept-Language` is now ranked by `q` (RFC 9110
+  §12.5.4: highest `q` among `es`/`en`, equal `q` keeps header order, `q=0` excludes, default
+  `en`) instead of taking the first supported tag in header order.
 - Bad: the aggregate runs while the hot row is locked; lock hold time must be measured on
   PostgreSQL during the 300-client race (Docker phase D6). If it is too long, add the column
   maintained in the same transaction.

@@ -7,7 +7,7 @@ inside `done`. No secrets or client data in these files.
 
 ## What this repo is
 Aforo API (R1 family) in Java 25 / Spring Boot 4, the pilot implementation of the contract
-in `r1-aforo-spec` (consumed read-only from a local clone pinned to `v1.0.0` in
+in `r1-aforo-spec` (consumed read-only from a local clone pinned to `v1.1.0` in
 `.aforo-spec/`, created by `make spec`). Concurrency strategy: pessimistic row lock
 (`SELECT … FOR UPDATE`) on the event row.
 

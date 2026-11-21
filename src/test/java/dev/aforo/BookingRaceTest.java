@@ -63,7 +63,7 @@ class BookingRaceTest extends ApiTestSupport {
             return switch (outcome) {
                 case BookingService.Created created -> created.booking().status();
                 case BookingService.Rejected rejected -> {
-                    bookings.recordRejection(rejected, new byte[] {'{', '}'});
+                    bookings.recordRejection(rejected, new byte[] {'{', '}'}, "en");
                     yield rejected.problem().code();
                 }
                 case BookingService.Replayed replayed -> "replay-" + replayed.status();

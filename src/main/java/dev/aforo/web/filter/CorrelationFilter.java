@@ -100,7 +100,10 @@ public class CorrelationFilter extends OncePerRequestFilter {
     }
 
     /**
-     * First supported tag wins, in header order (tags with {@code q=0} are skipped); default en.
+     * Ranks {@code Accept-Language} by quality (RN-14, RFC 9110 §12.5.4): the supported tag
+     * ({@code es}, {@code en}; region subtags map to the base) with the highest {@code q} wins,
+     * equal {@code q} keeps header order, {@code q=0} or an invalid {@code q} excludes a tag,
+     * and the default is {@code en}.
      *
      * @param header Accept-Language or null
      * @return {@code es} or {@code en}
@@ -109,28 +112,27 @@ public class CorrelationFilter extends OncePerRequestFilter {
         if (header == null) {
             return "en";
         }
+        String best = "en";
+        double bestQ = 0;
         for (String part : header.split(",")) {
             String[] pieces = part.trim().split(";");
-            String tag = pieces[0].trim().toLowerCase(Locale.ROOT);
-            boolean excluded = false;
+            String primary = pieces[0].trim().toLowerCase(Locale.ROOT).split("-")[0];
+            double q = 1;
             for (int i = 1; i < pieces.length; i++) {
-                String param = pieces[i].trim();
+                String param = pieces[i].trim().toLowerCase(Locale.ROOT);
                 if (param.startsWith("q=")) {
                     try {
-                        excluded = Double.parseDouble(param.substring(2)) <= 0;
+                        q = Double.parseDouble(param.substring(2));
                     } catch (NumberFormatException e) {
-                        excluded = true;
+                        q = 0;
                     }
                 }
             }
-            if (excluded) {
-                continue;
-            }
-            String primary = tag.split("-")[0];
-            if (primary.equals("es") || primary.equals("en")) {
-                return primary;
+            if ((primary.equals("es") || primary.equals("en")) && q > 0 && q <= 1 && q > bestQ) {
+                best = primary;
+                bestQ = q;
             }
         }
-        return "en";
+        return best;
     }
 }

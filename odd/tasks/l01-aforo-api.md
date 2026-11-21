@@ -21,6 +21,7 @@ Sources: `00a/01-planificacion/27b-portafolio-fichas/L01-ref-api-spring-boot.md`
 - S12 Pilot (verbatim): "abre issues en `r1-aforo-spec` por cada ambigüedad encontrada".
 - S13 Manifest `aforo.impl.yaml` (r1-impl.v1), README EN/ES, ADRs: "Bloqueo pesimista frente a optimista", "Contrato primero con openapi-generator", "JVM frente a nativo".
 - S14 Protocol obligations: devlog v1, seguimiento-v2, `portfolio.yaml`, local gates, §9.
+- S15 Contract 1.1.0 (`r1-aforo-spec` tag `v1.1.0`, `docs/spec.md` RN-09, RN-12, RN-13, RN-14, §3.8): #7 a `PATCH` of an event, venue or member that changes no field keeps `version` and the ETag, writes no audit entry and emits no webhook; #15 `DTSTART`/`DTEND` in UTC, `YYYYMMDDTHHMMSSZ`, with no `TZID` and no `VTIMEZONE`; #16 "revoking an already revoked token answers `204` and writes no second audit entry; a token id that is unknown or belongs to another user → `404`"; #17 delivery `lastAttemptAt`/`nextAttemptAt` on the business clock, only the retry scheduling on real time; #18 a replay keeps its recorded `Content-Language`, `Accept-Language` ranked by `q` (RFC 9110 §12.5.4).
 
 ## Tasks
 | ID | Task | Specs | Route | Status | Commit |
@@ -35,6 +36,7 @@ Sources: `00a/01-planificacion/27b-portafolio-fichas/L01-ref-api-spring-boot.md`
 | T8 | README EN/ES, ADRs, manifest, reviews, release | S13, S14 | inline | done (tag v1.0.0) | 3257777, ecef99b, e37bc93 |
 | T9 | Decide commit author email and local-path history, then make the repository public | S1 | user | needs-miguel (docs/handoff/miguel-checklist.md item 2) | |
 | T10 | Review ADRs tagged revisable-por-miguel (0002-0005, 0007) | S13 | user | needs-miguel (accept or change each ADR) | |
+| T11 | Follow contract 1.1.0: #15, #16, #17, #18 change; #7 already compliant, pinned by tests; spec pin, docs, result | S15 | inline | in progress (RED then GREEN, 134 tests) | |
 
 ## Log
 - L1 (2026-11-20) Request (portfolio manager, relaying Miguel's decision), verbatim: "Siguiente en tu línea: L01 · Aforo API · Java / Spring Boot (piloto R1). Trabaja en una carpeta y un repo nuevos, sin tocar r1-aforo-spec salvo para leerlo como contrato. [...] Mismas reglas: autonomía total, sin Docker (Postgres real va a docker-phase), devlog nuevo desde el primer minuto, merge directo a main con validación local, Gradle con --max-workers=2 --no-daemon. Avísame al crear el repo y al cumplir el §9."
@@ -42,3 +44,4 @@ Sources: `00a/01-planificacion/27b-portafolio-fichas/L01-ref-api-spring-boot.md`
 - L3 (2026-11-20) Part A done (8110b6f): 78 tests, 16/54 Hurl. Pilot duty: issues Trysac/r1-aforo-spec#1-#11 filed. Part B delegated to the same writer.
 - L4 (2026-11-21) Part B done (c9d853f). Full conformance 344/344 (race 50/25/225 exact, Schemathesis 500 examples, Newman 98). Independent reviews running.
 - L5 (2026-11-21) Three reviews resolved (docs/reviews/2026-11-21-resolution.md); make ci 371 tests green; full conformance 344/344 after the fixes. Released v1.0.0. Deviation: work was committed straight to main (no feat/* branches); next pieces use branches.
+- L6 (2026-11-21) Brief from the R1 manager session: bring L01 to spec 1.1.0 on `feat/spec-1.1` (#15, #16, #17, #18 change; #7 expected compliant), tag the next patch. Identity kept as recorded in git config (Miguel). RED observed for #15-#18 (7 failing tests), #7 already green. #16 follows the normative text: an owner revoking a token created by another owner gets `404` (the oracle only checks the organization). #17 splits the wire times (business clock) from a new real-clock `due_at`; #18 stores `response_language` (migration V4). Full suite on the working tree before the commit: 350/350.

@@ -51,18 +51,19 @@ public class BookingController {
                 byte[] problem;
                 try {
                     problem = problems.render(request, rejected.problem(), null, List.of());
-                    bookings.recordRejection(rejected, problem);
+                    bookings.recordRejection(rejected, problem, RequestContext.language(request));
                 } catch (RuntimeException e) {
                     bookings.release(rejected);
                     throw e;
                 }
-                yield problem(rejected.problem().status(), problem, request, false);
+                yield problem(rejected.problem().status(), problem, RequestContext.language(request), false);
             }
             case BookingService.Replayed replayed -> replayed.status() == 201
                     ? ResponseEntity.status(201).header("Idempotency-Replayed", "true")
                             .header(HttpHeaders.LOCATION, "/api/v1/orgs/" + orgId + "/bookings/" + id(replayed.body()))
                             .contentType(MediaType.APPLICATION_JSON).body(replayed.body())
-                    : problem(replayed.status(), replayed.body(), request, true);
+                    : problem(replayed.status(), replayed.body(),
+                            replayed.language() == null ? RequestContext.language(request) : replayed.language(), true);
         };
     }
 
@@ -108,10 +109,11 @@ public class BookingController {
         return Responses.ok(bookings.listMine(RequestContext.caller(request), orgId, limit, cursor, status));
     }
 
-    private static ResponseEntity<byte[]> problem(int status, byte[] body, HttpServletRequest request, boolean replay) {
+    /** A problem with the language of its body: a replay keeps the recorded one (RN-05, RN-14). */
+    private static ResponseEntity<byte[]> problem(int status, byte[] body, String language, boolean replay) {
         ResponseEntity.BodyBuilder builder = ResponseEntity.status(status)
                 .header(HttpHeaders.CONTENT_TYPE, ProblemWriter.PROBLEM_JSON)
-                .header(HttpHeaders.CONTENT_LANGUAGE, RequestContext.language(request));
+                .header(HttpHeaders.CONTENT_LANGUAGE, language);
         if (replay) {
             builder.header("Idempotency-Replayed", "true");
         }

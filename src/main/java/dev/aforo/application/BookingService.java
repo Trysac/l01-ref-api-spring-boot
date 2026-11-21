@@ -104,7 +104,7 @@ public class BookingService {
      * @param status recorded status
      * @param body   recorded body
      */
-    public record Replayed(int status, byte[] body) implements Outcome {
+    public record Replayed(int status, byte[] body, String language) implements Outcome {
     }
 
     /**
@@ -132,7 +132,7 @@ public class BookingService {
                 if (!recorded.sameBody()) {
                     throw ApiException.of(ProblemCode.IDEMPOTENCY_MISMATCH);
                 }
-                return new Replayed(recorded.status(), recorded.body());
+                return new Replayed(recorded.status(), recorded.body(), recorded.language());
             }
             case IdempotencyStore.InProgress progress -> throw ApiException.of(progress.sameBody()
                     ? ProblemCode.IDEMPOTENCY_IN_PROGRESS : ProblemCode.IDEMPOTENCY_MISMATCH);
@@ -153,9 +153,10 @@ public class BookingService {
      *
      * @param rejected the outcome
      * @param body     the problem body
+     * @param language its {@code Content-Language}, returned again by a replay (RN-14)
      */
-    public void recordRejection(Rejected rejected, byte[] body) {
-        idempotency.complete(rejected.userId(), rejected.key(), rejected.problem().status(), body);
+    public void recordRejection(Rejected rejected, byte[] body, String language) {
+        idempotency.complete(rejected.userId(), rejected.key(), rejected.problem().status(), body, language);
     }
 
     /**
@@ -194,7 +195,7 @@ public class BookingService {
                 caller.traceId());
         webhooks.booking(status == BookingStatus.CONFIRMED ? "booking.confirmed" : "booking.waitlisted", view);
         byte[] body = Json.bytes(view);
-        idempotency.complete(caller.userId(), key, 201, body);
+        idempotency.complete(caller.userId(), key, 201, body, null);
         return new Created(view, body);
     }
 

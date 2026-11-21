@@ -58,7 +58,7 @@ class AuditCalendarApiTest extends ApiTestSupport {
         assertThat(feed.status()).isEqualTo(200);
         assertThat(feed.header("Content-Type")).contains("text/calendar");
         assertThat(feed.body()).startsWith("BEGIN:VCALENDAR\r\n").contains("UID:" + EVENT_OPEN + "@aforo")
-                .contains("DTSTART;TZID=America/Toronto:20270312T090000").doesNotContain(EVENT_DRAFT)
+                .contains("DTSTART:20270312T140000Z").doesNotContain(EVENT_DRAFT)
                 .doesNotContain(EVENT_CANCELLED).endsWith("END:VCALENDAR\r\n");
         assertThat(get(org(NORTHWIND) + "/calendar.ics?token=" + token + "x", null).status()).isEqualTo(404);
         assertThat(get(org(NORTHWIND) + "/calendar.ics", null).status()).isEqualTo(404);
@@ -66,7 +66,7 @@ class AuditCalendarApiTest extends ApiTestSupport {
         assertThat(delete(org(NORTHWIND) + "/calendar-tokens/" + id, login("noah")).code()).isEqualTo("forbidden");
         assertThat(delete(org(NORTHWIND) + "/calendar-tokens/" + id, ava).status()).isEqualTo(204);
         assertThat(get(org(NORTHWIND) + "/calendar.ics?token=" + token, null).status()).isEqualTo(404);
-        assertThat(delete(org(NORTHWIND) + "/calendar-tokens/" + id, ava).status()).isEqualTo(404);
+        assertThat(delete(org(NORTHWIND) + "/calendar-tokens/" + id, ava).status()).isEqualTo(204);
         assertThat(get(AUDIT + "?resourceType=calendar_token&resourceId=" + id, ava).json().path("data")).hasSize(2);
     }
 }

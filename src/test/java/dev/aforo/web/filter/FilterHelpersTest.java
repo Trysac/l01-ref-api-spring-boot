@@ -17,6 +17,18 @@ class FilterHelpersTest {
     }
 
     @Test
+    void languagesAreRankedByQualityAsInRfc9110() {
+        assertThat(CorrelationFilter.language("en;q=0.5, es;q=0.9")).isEqualTo("es");
+        assertThat(CorrelationFilter.language("en;q=0.8, es;q=0.8")).isEqualTo("en");
+        assertThat(CorrelationFilter.language("es;q=0, en;q=0.1")).isEqualTo("en");
+        assertThat(CorrelationFilter.language("en-US;q=0.2, es-PE;q=0.3")).isEqualTo("es");
+        assertThat(CorrelationFilter.language("es;q=0.4, en")).isEqualTo("en");
+        assertThat(CorrelationFilter.language("es;q=0, en;q=0")).isEqualTo("en");
+        assertThat(CorrelationFilter.language("es;q=abc, en;q=0.1")).isEqualTo("en");
+        assertThat(CorrelationFilter.language("fr;q=1, es;q=0.001")).isEqualTo("es");
+    }
+
+    @Test
     void traceIdComesFromAValidTraceparent() {
         assertThat(CorrelationFilter.traceId("00-abcdefabcdefabcdefabcdefabcdef12-1234567890abcdef-01", null))
                 .isEqualTo("abcdefabcdefabcdefabcdefabcdef12");

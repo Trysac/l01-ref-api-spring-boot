@@ -45,6 +45,10 @@ public class CalendarTokenEntity extends AssignedIdEntity {
         return orgId;
     }
 
+    public UUID getCreatedBy() {
+        return createdBy;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }

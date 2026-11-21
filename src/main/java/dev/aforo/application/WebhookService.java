@@ -176,7 +176,7 @@ public class WebhookService {
         WebhookDeliveryEntity delivery = deliveries.lockByIdAndWebhookId(TenantAccess.id(deliveryId), hook.getId())
                 .orElseThrow(TenantAccess::notFound);
         tenant.requireOwner();
-        delivery.requestRedelivery(Instant.now());
+        delivery.requestRedelivery(Instant.now(), clock.now());
         return Views.Delivery.of(delivery);
     }
 

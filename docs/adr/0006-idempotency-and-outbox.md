@@ -22,7 +22,8 @@ with retries, redelivery and SSRF checks.
   PostgreSQL (plain `FOR UPDATE` on H2, single process); a 60 s lease; a delivery is skipped
   while an older pending sibling exists for the same subscription and resource (strict order,
   r1-aforo-spec#14); HTTP/1.1, 10 s timeout, no redirects, at most 4 parallel attempts;
-  retries 1, 2, 4, 8, 16, 32 min (real clock); redeliver sets a flag served after an in-flight
+  retries 1, 2, 4, 8, 16, 32 min, scheduled on the real clock (`due_at`) while the wire
+  `lastAttemptAt`/`nextAttemptAt` use the business clock (spec §3.8, 1.1.0 #17); redeliver sets a flag served after an in-flight
   attempt; manual attempts do not use the automatic budget.
 - **SSRF** outside test mode: `https` only and every resolved address global (loopback,
   RFC 1918, link-local, CGNAT, reserved, documentation, multicast, ULA, mapped IPv4 rejected),

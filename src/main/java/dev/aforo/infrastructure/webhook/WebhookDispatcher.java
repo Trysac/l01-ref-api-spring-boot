@@ -2,6 +2,7 @@ package dev.aforo.infrastructure.webhook;
 
 import dev.aforo.application.model.WebhookDeliveryEntity;
 import dev.aforo.application.model.WebhookSubscriptionEntity;
+import dev.aforo.application.port.BusinessClock;
 import dev.aforo.application.port.SecretCipher;
 import dev.aforo.application.port.WebhookDeliveryRepository;
 import dev.aforo.application.port.WebhookSubscriptionRepository;
@@ -75,10 +76,11 @@ public class WebhookDispatcher {
     private final Duration timeout;
     private final String lockClause;
     private final HttpClient http;
+    private final BusinessClock clock;
 
     WebhookDispatcher(JdbcTemplate jdbc, WebhookDeliveryRepository deliveries,
                       WebhookSubscriptionRepository subscriptions, SecretCipher cipher, WebhookTargetPolicy targets,
-                      PlatformTransactionManager transactions, DataSource dataSource,
+                      PlatformTransactionManager transactions, DataSource dataSource, BusinessClock clock,
                       @Value("${aforo.webhooks.dispatch:true}") boolean enabled,
                       @Value("${aforo.webhooks.timeout-ms:10000}") long timeoutMs) throws SQLException {
         this.jdbc = jdbc;
@@ -86,6 +88,7 @@ public class WebhookDispatcher {
         this.subscriptions = subscriptions;
         this.cipher = cipher;
         this.targets = targets;
+        this.clock = clock;
         this.tx = new TransactionTemplate(transactions);
         this.enabled = enabled;
         this.timeout = Duration.ofMillis(timeoutMs);
@@ -170,7 +173,7 @@ public class WebhookDispatcher {
             Instant lease = now.plus(LEASE).truncatedTo(ChronoUnit.MILLIS);
             List<UUID> ids = jdbc.queryForList("""
                     select d.id from aforo.webhook_deliveries d
-                    where d.status = 'pending' and d.next_attempt_at <= ?
+                    where d.status = 'pending' and d.due_at <= ?
                       and (d.locked_until is null or d.locked_until < ?)
                       and not exists (select 1 from aforo.webhook_deliveries e
                                       where e.webhook_id = d.webhook_id and e.resource_id = d.resource_id
@@ -253,7 +256,7 @@ public class WebhookDispatcher {
     private void record(Attempt attempt, boolean ok, Integer status) {
         try {
             tx.executeWithoutResult(s -> deliveries.lockById(attempt.deliveryId()).ifPresent(d -> {
-                if (!d.complete(attempt.lease(), attempt.manual(), ok, status, Instant.now())) {
+                if (!d.complete(attempt.lease(), attempt.manual(), ok, status, Instant.now(), clock.now())) {
                     LOG.warn("webhook delivery {}: lease lost, result dropped", attempt.deliveryId());
                 }
             }));

@@ -7,3 +7,15 @@
 - Part A (foundation, auth, orgs, members, venues, events) committed: 78 tests, 16/54 Hurl files green, the rest wait for part B. No Spring Security: three servlet filters give the contract precedence (405, 413, 401, 429). Filed 11 spec issues on r1-aforo-spec (Trysac/r1-aforo-spec#1..#11).
 - Part B done: every conformance layer green (fast, 246/246), 105 own tests, 94.2 % line coverage, 500-thread race exact. First green `make ci` 1.6 min (351 tests). Filed spec issues #12-#18.
 - Reviews (code 4 major, security 1 major, architecture 4 major, no blockers) resolved in one batch; full suite 344/344 again; released v1.0.0. Session S001 closed (130 min, estimated USD 54.84 API-equivalent by difference of ccusage readings).
+
+## 2026-11-21 (session S002, contract 1.1.0)
+- Brought L01 to r1-aforo-spec 1.1.0 on `feat/spec-1.1`. New tests failed first (7 red), then
+  passed: iCal in UTC with no `TZID` (#15); a second revoke answers `204` with one audit entry,
+  and another owner's token is `404` (#16); delivery wire times on the business clock with a
+  real-clock `due_at` for scheduling (#17, migration V4); a replay keeps the recorded
+  `Content-Language` and `Accept-Language` is ranked by `q` (#18, ADR-0007 note). #7 (no-op
+  `PATCH` of events, venues and members) was already compliant and is now pinned.
+- Spec pin moved to `v1.1.0` (`.aforo-spec/` fetched and checked out, `make spec`), contract
+  copies resynced. The suite reports `specVersion` from the seed (`1.0.0`) even on tag v1.1.0.
+- Full profile 350/350 (acceptance 59, security 135, webhooks 6, race 5, contract 47, newman 98).
+

@@ -23,7 +23,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SPEC = Path(os.environ.get("AFORO_SPEC_DIR", ROOT / ".aforo-spec"))  # make spec (tag v1.0.0)
+SPEC = Path(os.environ.get("AFORO_SPEC_DIR", ROOT / ".aforo-spec"))  # make spec (tag v1.1.0)
 JAVA_HOME = Path(os.environ.get("JAVA_HOME", Path.home() / ".jdks" / "corretto-25.0.3"))
 TARGET_PORT, NON_TEST_PORT = 20180, 20181
 

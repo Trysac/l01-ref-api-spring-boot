@@ -119,6 +119,12 @@ class WebhookApiTest extends ApiTestSupport {
         assertThat(delivery.path("status").asText()).isEqualTo("pending");
         assertThat(delivery.path("responseStatus").asInt()).isEqualTo(500);
         assertThat(delivery.path("nextAttemptAt").isNull()).isFalse();
+        // Spec 1.1 (#17): wire times follow the business clock (frozen), not the real one.
+        java.time.Instant created = java.time.Instant.parse(delivery.path("createdAt").asText());
+        assertThat(created).isEqualTo(java.time.Instant.parse("2027-03-01T12:00:00Z"));
+        assertThat(java.time.Instant.parse(delivery.path("lastAttemptAt").asText())).isEqualTo(created);
+        assertThat(java.time.Instant.parse(delivery.path("nextAttemptAt").asText()))
+                .isEqualTo(created.plusSeconds(60));
         Reply redo = post(HOOKS + "/" + hookId + "/deliveries/" + delivery.path("id").asText() + "/redeliver", ava, null);
         assertThat(redo.status()).isEqualTo(202);
         assertThat(redo.json().path("id")).isEqualTo(delivery.path("id"));

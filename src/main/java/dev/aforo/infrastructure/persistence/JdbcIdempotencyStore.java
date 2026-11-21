@@ -54,7 +54,8 @@ public class JdbcIdempotencyStore implements IdempotencyStore {
         this.lease = lease;
     }
 
-    private record Row(String hash, String state, Integer status, String body, Instant expiresAt, Instant leaseUntil) {
+    private record Row(String hash, String state, Integer status, String body, Instant expiresAt, Instant leaseUntil,
+                       String language) {
     }
 
     @Override
@@ -95,7 +96,7 @@ public class JdbcIdempotencyStore implements IdempotencyStore {
     private static Claim decide(Row row, String requestHash) {
         boolean same = row.hash().equals(requestHash);
         if ("done".equals(row.state())) {
-            return new Recorded(same, row.status(), row.body().getBytes(StandardCharsets.UTF_8));
+            return new Recorded(same, row.status(), row.body().getBytes(StandardCharsets.UTF_8), row.language());
         }
         return new InProgress(same);
     }
@@ -109,9 +110,10 @@ public class JdbcIdempotencyStore implements IdempotencyStore {
     }
 
     @Override
-    public void complete(UUID userId, UUID key, int status, byte[] body) {
-        jdbc.update("update " + TABLE + " set state = 'done', response_status = ?, response_body = ?, lease_until = null"
-                + " where user_id = ? and idem_key = ?", status, new String(body, StandardCharsets.UTF_8), userId, key);
+    public void complete(UUID userId, UUID key, int status, byte[] body, String language) {
+        jdbc.update("update " + TABLE + " set state = 'done', response_status = ?, response_body = ?,"
+                + " response_language = ?, lease_until = null where user_id = ? and idem_key = ?",
+                status, new String(body, StandardCharsets.UTF_8), language, userId, key);
     }
 
     @Override
@@ -121,11 +123,12 @@ public class JdbcIdempotencyStore implements IdempotencyStore {
     }
 
     private Row read(UUID userId, UUID key) {
-        List<Row> rows = jdbc.query("select request_hash, state, response_status, response_body, expires_at, lease_until"
+        List<Row> rows = jdbc.query("select request_hash, state, response_status, response_body, expires_at, lease_until,"
+                        + " response_language"
                         + " from " + TABLE + " where user_id = ? and idem_key = ?",
                 (rs, i) -> new Row(rs.getString(1), rs.getString(2), (Integer) rs.getObject(3), rs.getString(4),
                         rs.getTimestamp(5).toInstant(),
-                        rs.getTimestamp(6) == null ? null : rs.getTimestamp(6).toInstant()), userId, key);
+                        rs.getTimestamp(6) == null ? null : rs.getTimestamp(6).toInstant(), rs.getString(7)), userId, key);
         return rows.isEmpty() ? null : rows.get(0);
     }
 }

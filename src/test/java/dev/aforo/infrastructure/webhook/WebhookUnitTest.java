@@ -92,23 +92,33 @@ class WebhookUnitTest {
     @Test
     void retriesBackOffThenFailAfterSevenAutomaticAttempts() {
         Instant now = Instant.parse("2026-01-01T00:00:00Z");
+        Instant business = Instant.parse("2027-03-01T12:00:00Z");
         WebhookDeliveryEntity d = new WebhookDeliveryEntity(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
-                null, "booking.confirmed", UUID.randomUUID(), UUID.randomUUID(), "{}", now, now, null);
+                null, "booking.confirmed", UUID.randomUUID(), UUID.randomUUID(), "{}", business, now, null);
+        assertThat(d.getNextAttemptAt()).isEqualTo(business);
+        assertThat(d.getDueAt()).isEqualTo(now);
         int[] minutes = {1, 2, 4, 8, 16, 32};
         for (int i = 0; i < 6; i++) {
             assertThat(d.claim(now, now.plusSeconds(60))).isFalse();
-            d.complete(now.plusSeconds(60), false, false, 500, now);
+            d.complete(now.plusSeconds(60), false, false, 500, now, business);
             assertThat(d.getStatus()).isEqualTo("pending");
-            assertThat(d.getNextAttemptAt()).isEqualTo(now.plusSeconds(60L * minutes[i]));
+            // Spec 1.1 (#17): wire times on the business clock, scheduling on the real clock.
+            assertThat(d.getLastAttemptAt()).isEqualTo(business);
+            assertThat(d.getNextAttemptAt()).isEqualTo(business.plusSeconds(60L * minutes[i]));
+            assertThat(d.getDueAt()).isEqualTo(now.plusSeconds(60L * minutes[i]));
         }
         d.claim(now, now.plusSeconds(60));
-        d.complete(now.plusSeconds(60), false, false, null, now);
+        d.complete(now.plusSeconds(60), false, false, null, now, business);
         assertThat(d.getStatus()).isEqualTo("failed");
         assertThat(d.getAutoAttempts()).isEqualTo(7);
-        d.requestRedelivery(now);
+        assertThat(d.getNextAttemptAt()).isNull();
+        assertThat(d.getDueAt()).isNull();
+        d.requestRedelivery(now, business);
         assertThat(d.getStatus()).isEqualTo("pending");
+        assertThat(d.getNextAttemptAt()).isEqualTo(business);
+        assertThat(d.getDueAt()).isEqualTo(now);
         assertThat(d.claim(now, now.plusSeconds(60))).isTrue();
-        d.complete(now.plusSeconds(60), true, false, 500, now);
+        d.complete(now.plusSeconds(60), true, false, 500, now, business);
         assertThat(d.getStatus()).isEqualTo("failed");
         assertThat(d.getAttempts()).isEqualTo(8);
     }
@@ -119,13 +129,13 @@ class WebhookUnitTest {
         WebhookDeliveryEntity d = new WebhookDeliveryEntity(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
                 null, "booking.confirmed", UUID.randomUUID(), UUID.randomUUID(), "{}", now, now, null);
         d.claim(now, now.plusSeconds(60));
-        d.requestRedelivery(now);
+        d.requestRedelivery(now, now);
         assertThat(d.isRedeliverRequested()).isTrue();
-        d.complete(now.plusSeconds(60), false, true, 204, now);
+        d.complete(now.plusSeconds(60), false, true, 204, now, now);
         assertThat(d.getStatus()).isEqualTo("pending");
         assertThat(d.getNextAttemptAt()).isEqualTo(now);
         assertThat(d.claim(now, now.plusSeconds(60))).isTrue();
-        d.complete(now.plusSeconds(60), true, true, 204, now);
+        d.complete(now.plusSeconds(60), true, true, 204, now, now);
         assertThat(d.getStatus()).isEqualTo("succeeded");
         assertThat(d.getLockedUntil()).isNull();
     }

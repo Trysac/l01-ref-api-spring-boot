@@ -28,8 +28,9 @@ public interface IdempotencyStore {
      * @param sameBody whether the hash matches
      * @param status   recorded HTTP status
      * @param body     recorded body
+     * @param language recorded {@code Content-Language} of a problem, or null
      */
-    record Recorded(boolean sameBody, int status, byte[] body) implements Claim {
+    record Recorded(boolean sameBody, int status, byte[] body, String language) implements Claim {
     }
 
     /**
@@ -48,9 +49,10 @@ public interface IdempotencyStore {
      * @param userId user
      * @param key    key
      * @param status HTTP status
-     * @param body   response body
+     * @param body     response body
+     * @param language {@code Content-Language} of a problem body (replayed with it, RN-14), or null
      */
-    void complete(UUID userId, UUID key, int status, byte[] body);
+    void complete(UUID userId, UUID key, int status, byte[] body, String language);
 
     /**
      * Frees a key whose outcome is not recorded.

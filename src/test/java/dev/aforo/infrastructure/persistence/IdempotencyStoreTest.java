@@ -37,7 +37,7 @@ class IdempotencyStoreTest extends ApiTestSupport {
         assertThat(store.claim(user, key, "h2", NOW, EXPIRES)).isEqualTo(new IdempotencyStore.InProgress(false));
         assertThat(store.claim(user, key, "h1", NOW, EXPIRES)).isInstanceOf(IdempotencyStore.Claimed.class);
         assertThat(store.claim(user, key, "h1", NOW, EXPIRES)).isEqualTo(new IdempotencyStore.InProgress(true));
-        store.complete(user, key, 201, "{}".getBytes());
+        store.complete(user, key, 201, "{}".getBytes(), null);
         real.set(real.get().plusSeconds(120));
         IdempotencyStore.Claim recorded = store.claim(user, key, "h1", NOW, EXPIRES);
         assertThat(recorded).isInstanceOfSatisfying(IdempotencyStore.Recorded.class, r -> {
@@ -56,8 +56,20 @@ class IdempotencyStoreTest extends ApiTestSupport {
         store.claim(user, key, "h1", NOW, EXPIRES);
         store.release(user, key);
         assertThat(store.claim(user, key, "h1", NOW, EXPIRES)).isInstanceOf(IdempotencyStore.Claimed.class);
-        store.complete(user, key, 409, "{}".getBytes());
+        store.complete(user, key, 409, "{}".getBytes(), null);
         assertThat(store.claim(user, key, "h1", EXPIRES, EXPIRES.plusSeconds(60)))
                 .isInstanceOf(IdempotencyStore.Claimed.class);
+    }
+
+    @Test
+    void aRecordedProblemKeepsItsLanguage() {
+        JdbcIdempotencyStore store = new JdbcIdempotencyStore(jdbc, transactions, Instant::now, Duration.ofSeconds(30));
+        UUID user = UUID.randomUUID();
+        UUID key = UUID.randomUUID();
+        store.claim(user, key, "h1", NOW, EXPIRES);
+        store.complete(user, key, 409, "{}".getBytes(), "es");
+        IdempotencyStore.Claim replay = store.claim(user, key, "h1", NOW, EXPIRES);
+        assertThat(replay).isInstanceOf(IdempotencyStore.Recorded.class);
+        assertThat(((IdempotencyStore.Recorded) replay).language()).isEqualTo("es");
     }
 }
