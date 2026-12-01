@@ -3,6 +3,10 @@
 [English](README.md) · [Contrato (r1-aforo-spec 2.0.0)](https://github.com/Trysac/r1-aforo-spec) ·
 [Decisiones](docs/adr/) · [Informe de desarrollo](docs/development-report.md)
 
+> **Repos relacionados.** El contrato y su suite de conformidad viven en [r1-aforo-spec](https://github.com/Trysac/r1-aforo-spec),
+> que lista las demás implementaciones de Aforo. Esos repos están pendientes de publicar: sus enlaces
+> pueden dar 404 hasta que sean públicos.
+
 La **implementación piloto** de Aforo, una API de reservas con cupo (charlas, talleres,
 salas, clases) que diez implementaciones de R1 construyen a partir de un mismo contrato.
 Java 25, Spring Boot 4.2, hilos virtuales, JPA/Hibernate 7, Flyway, PostgreSQL 18 (H2 en modo
@@ -33,6 +37,8 @@ make e2e       # suite de conformidad completa contra un jar recién construido
 ```
 
 Requisitos: JDK 25 (`JAVA_HOME`), `uv` y Node 22+ para la suite. Sin Docker en local-lite.
+
+Pruebas: `make test` (unitarias, de slice y de arquitectura, con cobertura); gate local completo: `make ci`.
 
 ## Arquitectura
 
