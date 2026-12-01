@@ -4,6 +4,7 @@ Last update: 2026-11-21 (v1.1.0 follows contract 2.0.0; full conformance 379/379
 Phase: F6 — Released 1.1.0 (contract 2.0.0); publication and Docker phase wait on Miguel
 
 ## Waiting on Miguel
+- Public preparation: choose licence (MIT kept or Apache-2.0), choose history rewrite or publish without history, then decision 4 to make the repo public (since 2026-12-01; ref odd/tasks/public-prep.md P4-P6)
 - Decide commit author email and local-path history before making the repo public (since 2026-11-21; ref odd/tasks/l01-aforo-api.md T9)
 - Review ADRs tagged revisable-por-miguel (since 2026-11-21; ref T10)
 - Authorize Docker for PostgreSQL 18 integration tests, compose stack, images and ZAP (since 2026-11-20; ref odd/tasks/docker-phase.md D1-D4)

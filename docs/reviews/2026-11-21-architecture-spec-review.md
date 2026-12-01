@@ -6,7 +6,7 @@
 
 ## Scope
 
-Requirements read: piece sheet `27b-portafolio-fichas/L01-ref-api-spring-boot.md` (L01), family sheet
+Requirements read: piece sheet `private requirements sheet L01-ref-api-spring-boot.md` (L01), family sheet
 `R1-comun.md` §2-6 and §9 (R1), feature document `odd/tasks/l01-aforo-api.md` S1-S14, contract
 `.aforo-spec/` v1.0.0 (`docs/spec.md`, `contract/openapi.yaml`, `contract/schemas/r1-impl.v1.json`).
 Implementation read: `docs/adr/0001-0006`, `aforo.impl.yaml`, `odd/tasks/docker-phase.md`, `CLAUDE.md`,
