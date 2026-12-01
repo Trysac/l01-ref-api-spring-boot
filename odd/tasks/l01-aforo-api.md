@@ -6,7 +6,7 @@ Delivery: direct merge to main after local `make ci` (protocol §2.1, no pull re
 Runner: `make ci`
 
 ## Specs
-Sources: `00a/01-planificacion/27b-portafolio-fichas/L01-ref-api-spring-boot.md` (piece), `R1-comun.md` (family), contract `r1-aforo-spec` tag `v1.0.0` (`contract/openapi.yaml`, `docs/spec.md`). Quoted verbatim where marked.
+Sources: `private requirements sheet L01-ref-api-spring-boot.md` (piece), `R1-comun.md` (family), contract `r1-aforo-spec` tag `v1.0.0` (`contract/openapi.yaml`, `docs/spec.md`). Quoted verbatim where marked.
 - S1 Repo per protocol §2 and wave 2 §2.3: `l01-ref-api-spring-boot`, MIT, private until §9; ports `20100–20199`.
 - S2 Stack (verbatim): "Java 25 LTS · Spring Boot 4.0.x · Spring Security · Spring Data JPA/Hibernate 7 · PostgreSQL 18 · Flyway · Gradle 9" (latest stable wins: Spring Boot 4.2.0, Gradle 9.7.1; ADR).
 - S3 Scope (verbatim): "Todas las operaciones y reglas RN-01…RN-14 de la común, sin recortes; outbox y despachador de webhooks en el mismo proceso con `@Scheduled` y bloqueo `SKIP LOCKED`; exportación CSV e iCal; OpenTelemetry (agente Java o starter de Spring); `/metrics` con Micrometer + Prometheus".

@@ -3,6 +3,10 @@
 [Español](README.es.md) · [Contract (r1-aforo-spec 2.0.0)](https://github.com/Trysac/r1-aforo-spec) ·
 [Decisions](docs/adr/) · [Development report](docs/development-report.md)
 
+> **Related repositories.** The contract and its conformance suite live in [r1-aforo-spec](https://github.com/Trysac/r1-aforo-spec),
+> which lists the other Aforo implementations. Those repositories are pending publication: links to
+> them may return 404 until they are public.
+
 The **pilot implementation** of Aforo, a capacity-booking API (talks, workshops, rooms,
 classes) that ten R1 implementations build from one contract. Java 25, Spring Boot 4.2,
 virtual threads, JPA/Hibernate 7, Flyway, PostgreSQL 18 (H2 in PostgreSQL mode for
@@ -34,6 +38,8 @@ make e2e       # the full Aforo conformance suite against a fresh jar
 
 Requirements: JDK 25 (`JAVA_HOME`), `uv` and Node 22+ for the conformance suite. No Docker
 needed for local-lite.
+
+Tests: `make test` (unit, slice and architecture tests with coverage); full local gate: `make ci`.
 
 ## Architecture
 
