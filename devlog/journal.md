@@ -31,3 +31,9 @@
   ci` green (147 own tests, 94.4 % lines, fast suite 273/273).
 - Full profile 379/379 on 993dac7 (acceptance 63, security 148, webhooks 6, race 5, contract
   51, newman 106); `SEC-ENUM-01` passes. Released v1.1.0.
+
+## 2026-12-16 (session closure, C7)
+- Closure pass on a fresh clone of `main` (b3c23e3). `make ci` green: 420 tests, JaCoCo gate, fast conformance 273/273, gitleaks clean.
+- First two `make ci` runs failed in the Hurl layer (`La sintaxis del comando no es correcta`): the 65 absolute file paths in a long checkout path exceed the `cmd.exe` 8191-character limit of `hurl.cmd`. Environment issue, not a code defect; third run used `hurl.exe` directly and passed. Documented in README "How to verify".
+- osv-scanner (Gradle graph) flagged `bcprov-jdk18on` 1.82 (5 advisories). Bumped to 1.85; `make ci` re-run green. gitleaks clean over the full history; semgrep: 2 accepted dev-tool findings, see docs/security-notes.md.
+- `portfolio.yaml` fixed to pass the hub validator (mesh objects, evidence kinds, outcome length, evidence entries). STATE.md corrected: the repo is public (0 commits with the UTP address).

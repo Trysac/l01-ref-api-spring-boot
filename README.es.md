@@ -86,3 +86,15 @@ tiempo y cada error están en [`devlog/`](devlog/) y en el
 N+1)? Encontrarás el contacto en el hub del portafolio.
 
 Licencia: [MIT](LICENSE).
+
+## Cómo verificar
+
+Requisitos: JDK 25, Python 3.12, uv, Node 24 y `make` (en Windows, Git Bash).
+
+```bash
+make setup   # revisa herramientas y dependencias
+make spec    # clona r1-aforo-spec en la etiqueta fijada dentro de .aforo-spec e instala sus herramientas
+make ci      # compilación, pruebas, umbral JaCoCo, perfil de conformidad rápido, escaneo de secretos
+```
+
+Esperado: `make ci` termina con `conclusion: success`; el perfil rápido de conformidad da 273 aprobadas, 0 fallidas. Nota para Windows: la capa Hurl pasa unas 65 rutas a `hurl`; si `.aforo-spec` está en una ruta muy larga, `hurl.cmd` supera el límite de 8191 caracteres de `cmd.exe`. Clona en una ruta corta o pon `hurl.exe` (de `.aforo-spec/node_modules/@orangeopensource/hurl/dist`) en el `PATH` y quita los shims `.cmd`.

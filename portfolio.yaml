@@ -17,8 +17,9 @@ links:
   caseStudy: hub
 problem: 'Booking systems oversell under concurrency; the Aforo suite fires 300 simultaneous clients at a 50-seat event.'
 outcomes:
-  - 'Pending evidence: conformance results in evidence/.'
-evidence: []
+  - 'Aforo conformance results recorded in evidence/2026-11-21/conformance-L01.json.'
+evidence:
+  - { kind: eval, source: evidence/2026-11-21/conformance-L01.json, date: '2026-11-21' }
 highlights: []
 visibility: public
 draft: true
@@ -33,9 +34,13 @@ commercial:
   hook: 'Can a Spring Boot service take 300 simultaneous bookings for 50 seats without overselling?'
   keywords: [spring-boot, java, concurrency, postgresql, conformance]
 mesh:
-  provides: [aforo-api-java]
-  consumes: [aforo-contract, aforo-conformance-suite]
+  provides:
+    - { kind: api, name: aforo-api-java }
+  consumes:
+    - { kind: api, name: aforo-contract }
+    - { kind: cli, name: aforo-conformance-suite }
   keys: []
   resources: []
   tech: auto
-  related: [r1-aforo-spec]
+  related:
+    - { project: r1-aforo-spec, type: complements }

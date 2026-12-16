@@ -102,3 +102,15 @@ Need someone to read and assess an enterprise Java codebase (transactions, locki
 See the portfolio hub for contact details.
 
 License: [MIT](LICENSE).
+
+## How to verify
+
+Prerequisites: JDK 25, Python 3.12, uv, Node 24 and `make` (on Windows, Git Bash).
+
+```bash
+make setup   # toolchain check and dependencies
+make spec    # clone r1-aforo-spec at the pinned tag into .aforo-spec and install its tools
+make ci      # build, tests, JaCoCo gate, fast conformance profile, secret scan
+```
+
+Expected: `make ci` ends with `conclusion: success`; the fast conformance profile reports 273 passed, 0 failed. Windows note: the Hurl layer passes about 65 file paths to `hurl`; if `.aforo-spec` sits in a very long path, `hurl.cmd` hits the 8191-character `cmd.exe` limit. Clone to a short path or put `hurl.exe` (from `.aforo-spec/node_modules/@orangeopensource/hurl/dist`) on `PATH` and remove the `.cmd` shims.

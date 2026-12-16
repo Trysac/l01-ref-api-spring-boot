@@ -1,13 +1,20 @@
 # Aforo API Spring Boot — state
 
-Last update: 2026-11-21 (v1.1.0 follows contract 2.0.0; full conformance 379/379 on 993dac7; repo private pending author-email decision)
-Phase: F6 — Released 1.1.0 (contract 2.0.0); publication and Docker phase wait on Miguel
+Last update: 2026-12-16 (closure v1.1.1; full conformance 379/379 on 993dac7; make ci green on the closure checkout; repo is PUBLIC)
+Phase: F6 — Released 1.1.1 (contract 2.0.0); closed in code, remaining items under Falta (Miguel)
 
-## Waiting on Miguel
-- Public preparation: choose licence (MIT kept or Apache-2.0), choose history rewrite or publish without history, then decision 4 to make the repo public (since 2026-12-01; ref odd/tasks/public-prep.md P4-P6)
-- Decide commit author email and local-path history before making the repo public (since 2026-11-21; ref odd/tasks/l01-aforo-api.md T9)
-- Review ADRs tagged revisable-por-miguel (since 2026-11-21; ref T10)
-- Authorize Docker for PostgreSQL 18 integration tests, compose stack, images and ZAP (since 2026-11-20; ref odd/tasks/docker-phase.md D1-D4)
+## Estado: CERRADO EN CÓDIGO (2026-12-16)
+
+Código completo y verificado en local (make ci verde: 420 pruebas, conformidad rápida 273/273, gitleaks limpio). Lo que sigue solo lo puede hacer Miguel.
+
+## Falta (Miguel)
+
+- [ ] CI en Linux — ejecutar `make setup && make spec && make ci` en una máquina Linux (o CI de Linux de Miguel) — no hay WSL Ubuntu en el PC principal y no se usa Actions
+- [ ] Escaneo Trivy de la imagen y del repositorio — `docker run --rm -v "$PWD:/w" aquasec/trivy:latest fs /w` y sobre la imagen construida — requiere Docker y su autorización
+- [ ] Fase Docker: PostgreSQL 18, compose, imagen y ZAP — ver odd/tasks/docker-phase.md D1-D4 — la autorización de ejecución de contenedores de larga duración es de Miguel
+- [ ] Revisión independiente pendiente — la lanza la sesión padre; este repo no incluye `docs/review/independent-review-*.md` — la revisión debe venir de un revisor distinto
+- [ ] Preparación de publicación: licencia (MIT o Apache-2.0), decidir si reescribir historial o publicar sin historial — ver odd/tasks/public-prep.md P4-P6 — la visibilidad y la licencia son decisión de Miguel (el repo ya es PUBLIC; no se cambió)
+- [ ] Revisar los ADR marcados revisable-por-miguel — ver odd/tasks/l01-aforo-api.md T10 — criterio de autor
 
 ## Blocked
 none
