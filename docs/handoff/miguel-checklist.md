@@ -1,5 +1,18 @@
 # Miguel checklist — l01-ref-api-spring-boot
 
+## Estado: CERRADO EN CÓDIGO (2026-12-16)
+
+Código completo y verificado en local (make ci verde: 420 pruebas, conformidad rápida 273/273, gitleaks limpio). Lo que sigue solo lo puede hacer Miguel.
+
+## Falta (Miguel)
+
+- [ ] CI en Linux — ejecutar `make setup && make spec && make ci` en una máquina Linux (o CI de Linux de Miguel) — no hay WSL Ubuntu en el PC principal y no se usa Actions
+- [ ] Escaneo Trivy de la imagen y del repositorio — `docker run --rm -v "$PWD:/w" aquasec/trivy:latest fs /w` y sobre la imagen construida — requiere Docker y su autorización
+- [ ] Fase Docker: PostgreSQL 18, compose, imagen y ZAP — ver odd/tasks/docker-phase.md D1-D4 — la autorización de ejecución de contenedores de larga duración es de Miguel
+- [ ] Revisión independiente pendiente — la lanza la sesión padre; este repo no incluye `docs/review/independent-review-*.md` — la revisión debe venir de un revisor distinto
+- [ ] Preparación de publicación: licencia (MIT o Apache-2.0), decidir si reescribir historial o publicar sin historial — ver odd/tasks/public-prep.md P4-P6 — la visibilidad y la licencia son decisión de Miguel (el repo ya es PUBLIC; no se cambió)
+- [ ] Revisar los ADR marcados revisable-por-miguel — ver odd/tasks/l01-aforo-api.md T10 — criterio de autor
+
 Everything that only Miguel can do, in order. The API is complete and passes the full Aforo
 conformance suite on local-lite (H2); nothing below blocks L04 and the other twins.
 

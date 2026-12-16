@@ -36,7 +36,7 @@ dependencies {
     implementation("io.micrometer:micrometer-registry-prometheus")
     implementation("org.springframework.boot:spring-boot-starter-opentelemetry")
     implementation("com.nimbusds:nimbus-jose-jwt:10.5")
-    implementation("org.bouncycastle:bcprov-jdk18on:1.82")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.85")
     implementation("com.networknt:json-schema-validator:1.5.9")
     implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml")
     runtimeOnly("org.postgresql:postgresql")
