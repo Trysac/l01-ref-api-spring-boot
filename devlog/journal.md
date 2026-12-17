@@ -63,3 +63,14 @@
 - The conformance lock was held by other repos for about 70 minutes; ZAP ran in the meantime.
 - Paketo and the native image not run: C: fell to 19 GB free (below the 20 GB rule) and Docker's
   data disk does not shrink without compaction; no new builder images pulled.
+
+## 2026-12-17 (evening) — Docker phase follow-ups
+- Docker's data disk was deleted again at 16:55 (not sparse: 62 GB on disk for 6 GB of data);
+  images pulled again by digest. df and the vhdx size checked before each build.
+- API memory: 768 MiB/75 % peaked at 767.6 MiB; 768 MiB/50 % still 761 MiB (native memory grew);
+  chosen 1 GiB/50 %: 379/379, memory.peak 919 MiB, no OOM. Details in docs/docker-phase.md.
+- Paketo image 794 MB, ready in ~17 s; Trivy 8 HIGH only in buildpack Go helpers (E019 on the
+  way: Trivy DB mirror stalled, ghcr.io used).
+- Native: E017 (-Werror on AOT sources), E018 (native-image OOM at 6 GB, OK at 10 GB), E020
+  (resources missing at start) in progress.
+- Devcontainer written, not built (base image checked).

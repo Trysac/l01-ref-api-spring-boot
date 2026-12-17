@@ -20,7 +20,7 @@ Código completo y verificado en local (make ci verde: 420 pruebas, conformidad 
 none
 
 ## Next step
-- Contract 2.0.0 done (spec issue #3 fixed by uniform invitations). Docker phase authorized 2026-12-17: D1, D2 (379/379 on compose), D4 (ZAP 0 High/Medium), D5, D6 done; D3 image + Trivy done, Paketo and native pending; see docs/docker-phase.md.
+- Contract 2.0.0 done (spec issue #3 fixed by uniform invitations). Docker phase authorized 2026-12-17: D1, D2 (379/379 on compose), D4 (ZAP 0 High/Medium), D5, D6 done; D3 image + Trivy + Paketo done, native in progress; API memory 1 GB; see docs/docker-phase.md.
 
 ## Blocks
 | Block | Content | Status | Verify |
@@ -28,7 +28,7 @@ none
 | B1 | Full Aforo contract 1.0.0 in Spring Boot, green on the conformance suite | done (344/344, v1.0.0) | `make ci && make e2e` |
 | B3 | Contract 1.1.0 (#15-#18 changed, #7 pinned) | done (350/350, v1.0.1) | `make ci && make e2e` |
 | B4 | Contract 2.0.0 (uniform invitations RN-15, #16 erratum) | done (379/379, v1.1.0) | `make ci && make e2e` |
-| B2 | Docker phase: PostgreSQL 18, compose, images, ZAP | D1, D2, D4, D5, D6 done; D3 partial (Paketo and native not run: disk rule); D7 needs-miguel | `docker compose up -d --wait` |
+| B2 | Docker phase: PostgreSQL 18, compose, images, ZAP | D1, D2, D4, D5, D6 done; API memory 1 GB / heap 50 % (379/379, peak 919 MiB); D3 Paketo done, native in progress; devcontainer written; GHCR needs-miguel | `docker compose up -d --wait` |
 
 ## Ports
 | Port | Use |

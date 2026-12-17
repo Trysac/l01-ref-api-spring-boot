@@ -3,7 +3,12 @@ plugins {
     java
     jacoco
     id("org.springframework.boot") version "4.2.0"
+    // Docker phase D3: GraalVM native image, applied only with -Paforo.native=true (see below).
+    id("org.graalvm.buildtools.native") version "1.1.21" apply false
 }
+
+val nativeImage = providers.gradleProperty("aforo.native").map { it == "true" }.getOrElse(false)
+if (nativeImage) apply(plugin = "org.graalvm.buildtools.native")
 
 group = "dev.aforo"
 version = "1.1.0"
@@ -51,7 +56,9 @@ dependencies {
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.compilerArgs.addAll(listOf("-Xlint:all,-processing,-serial", "-Werror", "-parameters"))
+    options.compilerArgs.addAll(listOf("-Xlint:all,-processing,-serial", "-parameters"))
+    // -Werror for our sources only: Spring AOT generates raw-type code (native build, D3).
+    if (!name.startsWith("compileAot")) options.compilerArgs.add("-Werror")
 }
 
 tasks.test {
@@ -128,3 +135,18 @@ val checkContract = tasks.register("checkContract") {
 }
 
 tasks.named("check") { dependsOn(checkContract) }
+
+// Docker phase D3: OCI image with Cloud Native Buildpacks (Paketo), builder and run image pinned by
+// digest (docs/docker-phase.md). `./gradlew bootBuildImage` -> aforo-l01:paketo (JVM);
+// `./gradlew bootBuildImage -Paforo.native=true` -> aforo-l01:native (GraalVM native image).
+tasks.named<org.springframework.boot.gradle.tasks.bundling.BootBuildImage>("bootBuildImage") {
+    builder = "paketobuildpacks/builder-noble-java-tiny:0.0.243@sha256:e07895a51330c2d2d7da9f9926c6e3b5aeca1b751af711cc4c2a43660f2da041"
+    runImage = "paketobuildpacks/ubuntu-noble-run-tiny:0.0.177@sha256:fecac62195ef25b09fc71e6b98d45e7ab958f816cc3be55fcc9057711ac14b54"
+    imageName = if (nativeImage) "aforo-l01:native" else "aforo-l01:paketo"
+    environment.put("BP_JVM_VERSION", "25")
+    if (nativeImage) {
+        environment.put("BP_NATIVE_IMAGE", "true")
+        // Bound the native-image compiler on a shared laptop (WSL capped at 24 GB).
+        environment.put("BP_NATIVE_IMAGE_BUILD_ARGUMENTS", "-J-Xmx10g")
+    }
+}
