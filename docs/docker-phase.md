@@ -28,7 +28,7 @@ PostgreSQL 18.7: 150/150 in 3 min 20 s (first run 148/150, E014: two tests compa
 ## D2: compose stack and the full conformance suite
 
 `compose.yaml` (PostgreSQL 18.7 with `mem_limit: 512m` and `pg_isready`; API read-only with `/tmp`
-tmpfs, `mem_limit: 768m`, a bash `/readyz` healthcheck) and `compose.test.yaml` (test mode plus
+tmpfs, `mem_limit: 1g` (see below), a bash `/readyz` healthcheck) and `compose.test.yaml` (test mode plus
 `AFORO_TEST_BIND_ANY=true`, honoured only with test mode; the port stays published on 127.0.0.1).
 Secrets: `python scripts/compose_secrets.py` (random, git-ignored, never printed). The suite runs on
 the host with `AFORO_CONFORMANCE_TARGET=http://127.0.0.1:20182` and
@@ -39,10 +39,30 @@ webhooks reach the host receiver, which covers the webhook-receiver part of D5.
 - Full profile on a fresh database: **379/379** (acceptance 63, security 148, webhooks 6, race 5
   including the 300-client layer, contract 51, newman 106) in 541 s, the contract layer
   (Schemathesis) taking 460 s. Evidence: `evidence/2026-12-17/conformance-L01.json`.
-- Memory (`docker stats` every 10 s): API peak 767.6 MiB of its 768 MiB limit during the contract
-  layer, not OOM-killed (`OOMKilled=false`, 0 restarts); PostgreSQL 121 MiB; Jaeger 86 MiB. System
-  RAM peak 72.7 %. The API limit has no headroom: raise it to 1 GB or lower `MaxRAMPercentage`
-  before using this stack for load (not changed in this run, not measured).
+- Memory, first run (`docker stats` every 10 s): API peak 767.6 MiB of its 768 MiB limit during the
+  contract layer, PostgreSQL 121 MiB, Jaeger 86 MiB, system RAM peak 72.7 %.
+
+### API memory limit (follow-up)
+
+The JVM in the image takes `-XX:MaxRAMPercentage` of the container limit for the heap; the rest of
+the process (metaspace, code cache, thread stacks, glibc malloc arenas, about 60 threads) is native
+memory. Each option was measured with the full profile against compose (fresh database, `full`
+profile, cgroup `memory.peak` and `memory.events` read from the API container afterwards):
+
+| Limit | MaxRAMPercentage | Max heap | Result | API peak (`memory.peak`) | `memory.events` max / oom_kill |
+|---|---|---|---|---|---|
+| 768 MiB | 75 | 576 MiB | 379/379 | 767.6 MiB (`docker stats`) | not read |
+| 768 MiB | 50 | 384 MiB | 379/379 in 504 s | 761 MiB (99 % of the limit) | 0 / 0 |
+| **1 GiB** | **50** | **512 MiB** | **379/379 in 515 s** | **919 MiB (90 %)** | **0 / 0** |
+
+Lowering the heap alone did not lower the peak: with a 384 MiB heap the process still reached
+761 MiB, because native memory grew (in `/proc/1/smaps` the heap was fully resident and the rest
+sat in 64 MiB-aligned anonymous regions, typical of glibc malloc arenas). The limit itself was
+never hit (`memory.events` max 0), but a peak at 99 % leaves no room for a heavier load. Decision:
+**`mem_limit: 1g` with `MaxRAMPercentage=50`** (Dockerfile and compose.yaml). The heap is the same
+order as before, and the measured peak leaves about 105 MiB (10 %) free. Other figures for the
+1 GiB run: PostgreSQL 124.5 MiB, Jaeger 71 MiB, system RAM peak 81.1 % (other repos' stacks were
+running). Not tried: capping malloc arenas (`MALLOC_ARENA_MAX`), which may lower native memory.
 
 ## D6: lock contention on PostgreSQL
 
@@ -69,7 +89,34 @@ Trivy 0.77.0 (`aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5
   `deploy/secrets` skipped): **0** High/Critical. Trivy found no Gradle lockfile, so dependencies
   are covered by the image scan of the jars, not by `fs`.
 
-Paketo (`bootBuildImage`) and the GraalVM native image were not run: see the task table.
+### Paketo (Cloud Native Buildpacks)
+
+`./gradlew bootBuildImage` -> `aforo-l01:paketo`. Builder and run image pinned by digest in
+`build.gradle.kts`: `paketobuildpacks/builder-noble-java-tiny:0.0.243@sha256:e07895a51330c2d2d7da9f9926c6e3b5aeca1b751af711cc4c2a43660f2da041`
+and `paketobuildpacks/ubuntu-noble-run-tiny:0.0.177@sha256:fecac62195ef25b09fc71e6b98d45e7ab958f816cc3be55fcc9057711ac14b54`
+(vendor images of the Paketo project, not Docker official images). BellSoft Liberica JRE 25.0.5.
+
+- Build 2 min 11 s (cold builder pull included). Image **794 MB** (`docker image inspect`), against
+  591 MB for the Dockerfile image.
+- Startup (`docker run -m 1g`, production mode with H2, wall time to the first 200 on `/readyz`,
+  3 runs): 16.8 s, 17.0 s, 17.1 s; Spring reports `Started` in 13.8-14.1 s. RSS after start
+  339-353 MiB. The laptop was shared with other stacks, so absolute times are high.
+- Trivy image (HIGH/CRITICAL): Ubuntu packages 0, application jars 0, **8 HIGH in the buildpacks'
+  Go helper binaries** (`bellsoft-liberica/helper`: golang.org/x/net v0.63.0, CVE-2026-97044 and
+  -97047, fixed in 0.64.0; `ca-certificates/helper`: Go stdlib 1.27.4, CVE-2026-97044/-97047/-97048/
+  -97049/-97050/-97053, fixed in 1.27.5). They are not in our code and cannot be patched here.
+  Proposal: bump the builder pin when Paketo releases helpers built with Go 1.27.5 and x/net 0.64.0,
+  and rescan; until then the Dockerfile image (0 High/Critical) is the one to use.
+
+### GraalVM native image (in progress)
+
+`./gradlew bootBuildImage -Paforo.native=true` applies `org.graalvm.buildtools.native` 1.1.21 (only
+with that property) and builds `aforo-l01:native` with the same pinned builder (`BP_NATIVE_IMAGE`).
+- E017: Spring AOT sources broke `-Werror`; the flag now applies to our sources only.
+- E018: native-image ran out of heap at `-J-Xmx6g` after 18 min 36 s; with `-J-Xmx10g` the build
+  took 449 s (peak RSS 10.09 GB, CPU load 10.95). Image 553 MB.
+- E020: the binary fails at startup (`aforo/problems.yaml` not found: resources not registered for
+  native). Being fixed.
 
 ## D4: OWASP ZAP API scan
 
@@ -96,11 +143,13 @@ spans (`http get /readyz`) and scheduled-task spans (`task webhookDispatcher.pol
 
 ## Not run
 
-- `bootBuildImage` (Paketo) and the GraalVM 25 native image (D3): at the end of the run drive C: had
-  19 GB free, below the 20 GB rule, and Docker's data disk is not sparse, so no new builder images
-  were pulled. Proposal for Miguel: compact Docker's disk, then run both with their builder images
-  pinned by digest and remove them afterwards.
-- D7 (GHCR, devcontainer) needs a `write:packages` token: Miguel's.
+- D7 GHCR publishing needs a `write:packages` token: Miguel's.
+- The devcontainer (`.devcontainer/devcontainer.json`, base image
+  `mcr.microsoft.com/devcontainers/java:3.1.9-25-trixie` pinned by digest, Python and Node features,
+  post-create sets the hooks path, installs uv with pipx and resolves Gradle) was **not built** with
+  the devcontainer CLI. Checked only the base image: OpenJDK 25.0.5 (`JAVA_HOME` set), Python
+  3.13.5, git, make, user `vscode`; it has no `venv` module and no Node, hence the two features.
+  `make spec` needs the r1-aforo-spec checkout next to the repo.
 
 ## Teardown
 
