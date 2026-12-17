@@ -6,7 +6,7 @@ GRADLE := ./gradlew --no-daemon --max-workers=2
 PY ?= python
 SPEC_TAG ?= v2.0.0
 
-.PHONY: help setup spec ci e2e eval load run seed bench test conformance report
+.PHONY: help setup spec ci e2e eval load run seed bench test conformance report test-postgres image compose-up compose-test compose-down
 
 help: ## List targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-14s %s\n", $$1, $$2}'
@@ -48,3 +48,23 @@ conformance: ## Run the suite against TARGET and NON_TEST (any implementation)
 
 report: ## Regenerate docs/development-report.md from devlog/
 	$(PY) scripts/devlog_report.py
+
+# Docker phase (odd/tasks/docker-phase.md, docs/docker-phase.md). Needs Docker.
+test-postgres: ## Whole test suite on PostgreSQL 18 (Testcontainers) plus the `docker` tag
+	AFORO_WITH_DOCKER=true AFORO_TEST_DB=postgres TESTCONTAINERS_RYUK_DISABLED=true $(GRADLE) test
+
+image: ## OCI image aforo-l01:docker-phase (boot jar on the host, Temurin JRE runtime)
+	$(GRADLE) bootJar
+	docker compose build api
+
+compose-up: ## Production-like stack (API + PostgreSQL 18) on 127.0.0.1:20182
+	$(PY) scripts/compose_secrets.py
+	docker compose up -d --wait
+
+compose-test: ## Same stack in test mode, then the conformance suite against it
+	$(PY) scripts/compose_secrets.py
+	docker compose -f compose.yaml -f compose.test.yaml up -d --wait
+	AFORO_CONFORMANCE_TARGET=http://127.0.0.1:20182 AFORO_CONFORMANCE_RECEIVER_URL=http://host.docker.internal:29101 $(PY) scripts/conformance.py
+
+compose-down: ## Stop the stack and drop its volumes
+	docker compose --profile full down -v

@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 /** SSRF policy, signature and the delivery retry schedule. */
 class WebhookUnitTest {
 
-    private static final AforoRuntime DEPLOYED = new AforoRuntime(new AforoProperties("false", null, null, null), "");
-    private static final AforoRuntime TEST = new AforoRuntime(new AforoProperties("true", null, null, null), "127.0.0.1");
+    private static final AforoRuntime DEPLOYED = new AforoRuntime(new AforoProperties("false", null, null, null, null), "");
+    private static final AforoRuntime TEST = new AforoRuntime(new AforoProperties("true", null, null, null, null), "127.0.0.1");
 
     private static InetAddress ip(String text) throws UnknownHostException {
         return InetAddress.getByName(text);

@@ -37,3 +37,17 @@
 - First two `make ci` runs failed in the Hurl layer (`La sintaxis del comando no es correcta`): the 65 absolute file paths in a long checkout path exceed the `cmd.exe` 8191-character limit of `hurl.cmd`. Environment issue, not a code defect; third run used `hurl.exe` directly and passed. Documented in README "How to verify".
 - osv-scanner (Gradle graph) flagged `bcprov-jdk18on` 1.82 (5 advisories). Bumped to 1.85; `make ci` re-run green. gitleaks clean over the full history; semgrep: 2 accepted dev-tool findings, see docs/security-notes.md.
 - `portfolio.yaml` fixed to pass the hub validator (mesh objects, evidence kinds, outcome length, evidence entries). STATE.md corrected: the repo is public (0 commits with the UTP address).
+
+## 2026-12-17 — Docker phase, paused (laptop incident)
+- D1 done in the working tree: Testcontainers PostgreSQL 18.7 (pinned digest, no Ryuk, shutdown hook).
+  `PostgresLockingTest` (tag `docker`) 2/2; whole suite with `AFORO_TEST_DB=postgres` 150/150 (first
+  run 148/150: two tests compared the raw audit patch text, which PostgreSQL `jsonb` re-formats; the
+  tests now compare parsed JSON). `AFORO_TEST_BIND_ANY` added with a unit test.
+- In-container Gradle download timed out (10 s wrapper timeout): the Dockerfile now takes the host jar.
+- 13:34: drive C: reached 100 % (0 bytes free; Gradle failed with "insufficient disk space") and
+  Docker Desktop stopped ("unable to start"); the image build was cut (E015). Cause: C: full while six
+  parallel agents built images without pruning; the Docker engine DB was corrupted and Miguel approved
+  wiping all Docker data. Resumed with 63 GB free under the disk rule: `df -h /c` before every build,
+  pull or heavy test, at least 20 GB free or do not start, prune own images and build cache after each
+  step, remove built images at teardown. Lesson: clean as you go; disk is a shared resource like RAM.
+- D1 pushed before any new build (push finished work before each build).

@@ -11,3 +11,4 @@ evidence/local/
 node_modules/
 __pycache__/
 .aforo-spec/
+deploy/secrets/

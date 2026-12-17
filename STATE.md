@@ -20,7 +20,7 @@ Código completo y verificado en local (make ci verde: 420 pruebas, conformidad 
 none
 
 ## Next step
-- Contract 2.0.0 done (spec issue #3 fixed by uniform invitations). Docker phase D1-D7 when authorized.
+- Contract 2.0.0 done (spec issue #3 fixed by uniform invitations). Docker phase authorized 2026-12-17: D1 done (150/150 on PostgreSQL 18), D2-D6 in progress, see docs/docker-phase.md.
 
 ## Blocks
 | Block | Content | Status | Verify |
@@ -28,7 +28,7 @@ none
 | B1 | Full Aforo contract 1.0.0 in Spring Boot, green on the conformance suite | done (344/344, v1.0.0) | `make ci && make e2e` |
 | B3 | Contract 1.1.0 (#15-#18 changed, #7 pinned) | done (350/350, v1.0.1) | `make ci && make e2e` |
 | B4 | Contract 2.0.0 (uniform invitations RN-15, #16 erratum) | done (379/379, v1.1.0) | `make ci && make e2e` |
-| B2 | Docker phase: PostgreSQL 18, compose, images, ZAP | needs-miguel (authorize Docker) | `docker compose up -d --wait` |
+| B2 | Docker phase: PostgreSQL 18, compose, images, ZAP | in-progress (authorized 2026-12-17; D1 done; disk-full incident E015 at 13:34) | `docker compose up -d --wait` |
 
 ## Ports
 | Port | Use |
