@@ -51,3 +51,15 @@
   pull or heavy test, at least 20 GB free or do not start, prune own images and build cache after each
   step, remove built images at teardown. Lesson: clean as you go; disk is a shared resource like RAM.
 - D1 pushed before any new build (push finished work before each build).
+
+## 2026-12-17 (continued) — Docker phase results
+- D1 pushed in df376b6 (make ci green, 421 tests).
+- D3: image 591 MB; Trivy image found 2 HIGH (CVE-2026-150246, login/passwd in the pinned Temurin
+  base, no newer digest) -> Dockerfile upgrades those two packages, rescan 0 (E016). Trivy fs 0.
+- D4: ZAP API scan on the production-like stack, authenticated: 0 High, 0 Medium, 1 Low (CORP header).
+- D2/D5/D6: full conformance against compose on PostgreSQL 18: 379/379 in 541 s, Jaeger receiving
+  OTLP traces, at most 19 backends waiting on row locks. The API peaked at 767.6 of 768 MiB during
+  the contract layer without an OOM kill: the limit has no headroom (proposal in docs).
+- The conformance lock was held by other repos for about 70 minutes; ZAP ran in the meantime.
+- Paketo and the native image not run: C: fell to 19 GB free (below the 20 GB rule) and Docker's
+  data disk does not shrink without compaction; no new builder images pulled.

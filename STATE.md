@@ -10,8 +10,8 @@ Código completo y verificado en local (make ci verde: 420 pruebas, conformidad 
 ## Falta (Miguel)
 
 - [ ] CI en Linux — ejecutar `make setup && make spec && make ci` en una máquina Linux (o CI de Linux de Miguel) — no hay WSL Ubuntu en el PC principal y no se usa Actions
-- [ ] Escaneo Trivy de la imagen y del repositorio — `docker run --rm -v "$PWD:/w" aquasec/trivy:latest fs /w` y sobre la imagen construida — requiere Docker y su autorización
-- [ ] Fase Docker: PostgreSQL 18, compose, imagen y ZAP — ver odd/tasks/docker-phase.md D1-D4 — la autorización de ejecución de contenedores de larga duración es de Miguel
+- [x] Escaneo Trivy de la imagen y del repositorio (2026-12-17: imagen 0 High/Critical tras E016, fs 0; docs/docker-phase.md) — `docker run --rm -v "$PWD:/w" aquasec/trivy:latest fs /w` y sobre la imagen construida — requiere Docker y su autorización
+- [x] Fase Docker: PostgreSQL 18, compose, imagen y ZAP (2026-12-17; quedan Paketo y nativa de D3) — ver odd/tasks/docker-phase.md D1-D4 — la autorización de ejecución de contenedores de larga duración es de Miguel
 - [ ] Revisión independiente pendiente — la lanza la sesión padre; este repo no incluye `docs/review/independent-review-*.md` — la revisión debe venir de un revisor distinto
 - [ ] Preparación de publicación: licencia (MIT o Apache-2.0), decidir si reescribir historial o publicar sin historial — ver odd/tasks/public-prep.md P4-P6 — la visibilidad y la licencia son decisión de Miguel (el repo ya es PUBLIC; no se cambió)
 - [ ] Revisar los ADR marcados revisable-por-miguel — ver odd/tasks/l01-aforo-api.md T10 — criterio de autor
@@ -20,7 +20,7 @@ Código completo y verificado en local (make ci verde: 420 pruebas, conformidad 
 none
 
 ## Next step
-- Contract 2.0.0 done (spec issue #3 fixed by uniform invitations). Docker phase authorized 2026-12-17: D1 done (150/150 on PostgreSQL 18), D2-D6 in progress, see docs/docker-phase.md.
+- Contract 2.0.0 done (spec issue #3 fixed by uniform invitations). Docker phase authorized 2026-12-17: D1, D2 (379/379 on compose), D4 (ZAP 0 High/Medium), D5, D6 done; D3 image + Trivy done, Paketo and native pending; see docs/docker-phase.md.
 
 ## Blocks
 | Block | Content | Status | Verify |
@@ -28,7 +28,7 @@ none
 | B1 | Full Aforo contract 1.0.0 in Spring Boot, green on the conformance suite | done (344/344, v1.0.0) | `make ci && make e2e` |
 | B3 | Contract 1.1.0 (#15-#18 changed, #7 pinned) | done (350/350, v1.0.1) | `make ci && make e2e` |
 | B4 | Contract 2.0.0 (uniform invitations RN-15, #16 erratum) | done (379/379, v1.1.0) | `make ci && make e2e` |
-| B2 | Docker phase: PostgreSQL 18, compose, images, ZAP | in-progress (authorized 2026-12-17; D1 done; disk-full incident E015 at 13:34) | `docker compose up -d --wait` |
+| B2 | Docker phase: PostgreSQL 18, compose, images, ZAP | D1, D2, D4, D5, D6 done; D3 partial (Paketo and native not run: disk rule); D7 needs-miguel | `docker compose up -d --wait` |
 
 ## Ports
 | Port | Use |
