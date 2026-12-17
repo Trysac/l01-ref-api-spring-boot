@@ -30,9 +30,14 @@ public class AforoRuntime implements RuntimeSettings {
      */
     public AforoRuntime(AforoProperties properties, @Value("${server.address:}") String serverAddress) {
         this.testMode = properties.testModeEnabled();
-        if (testMode && !isLoopback(serverAddress)) {
+        if (testMode && !isLoopback(serverAddress)
+                && !(properties.testBindAnyEnabled() && isWildcard(serverAddress))) {
             throw new IllegalStateException("AFORO_TEST_MODE requires server.address to be a loopback address, got '"
                     + serverAddress + "'");
+        }
+        if (testMode && !isLoopback(serverAddress)) {
+            LOG.warn("Test mode listens on {} (AFORO_TEST_BIND_ANY): publish the port on loopback only",
+                    serverAddress);
         }
         if (testMode) {
             LOG.warn("Test mode is ON: /__test__ endpoints are enabled; never use it in a deployment");
@@ -50,6 +55,18 @@ public class AforoRuntime implements RuntimeSettings {
     @Override
     public Set<String> trustedProxies() {
         return trustedProxies;
+    }
+
+    /**
+     * @param address configured bind address
+     * @return true for the literal wildcard addresses {@code 0.0.0.0}, {@code ::} and {@code [::]}
+     */
+    static boolean isWildcard(String address) {
+        if (address == null) {
+            return false;
+        }
+        String trimmed = address.trim();
+        return trimmed.equals("0.0.0.0") || trimmed.equals("::") || trimmed.equals("[::]");
     }
 
     /**

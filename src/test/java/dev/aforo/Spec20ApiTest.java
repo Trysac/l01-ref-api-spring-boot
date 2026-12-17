@@ -3,6 +3,7 @@ package dev.aforo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import dev.aforo.application.Json;
 import dev.aforo.application.model.AuditEntryEntity;
 import dev.aforo.application.port.AuditEntryRepository;
 import java.util.ArrayList;
@@ -157,7 +158,7 @@ class Spec20ApiTest extends ApiTestSupport {
         assertThat(delete(INVITATIONS + "/" + id, ava).status()).isEqualTo(204);
         assertThat(delete(INVITATIONS + "/" + id, ava).status()).isEqualTo(204);
         assertThat(audits("invitation.revoke")).hasSize(1);
-        assertThat(audits("invitation.revoke").get(0).getPatch()).contains("\"path\":\"/status\"")
+        assertThat(Json.parse(audits("invitation.revoke").get(0).getPatch()).toString()).contains("\"path\":\"/status\"")
                 .contains("\"revoked\"");
         String lucia = login("lucia");
         assertThat(post(MINE + "/" + id + "/accept", lucia, null).code()).isEqualTo("not-found");

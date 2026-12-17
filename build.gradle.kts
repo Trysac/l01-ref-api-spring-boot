@@ -45,6 +45,8 @@ dependencies {
     testImplementation(bom)
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
+    // Docker phase (D1): PostgreSQL 18 through Testcontainers, tag `docker` / AFORO_TEST_DB=postgres.
+    testImplementation("org.testcontainers:testcontainers-postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

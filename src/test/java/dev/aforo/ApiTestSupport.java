@@ -17,6 +17,7 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -26,8 +27,10 @@ import org.springframework.web.context.WebApplicationContext;
 /**
  * Base of the HTTP-level tests: the whole application in test mode with the frozen clock of
  * the conformance suite, driven through MockMvc with the real filter chain, reset to the seed
- * before every test.
+ * before every test. With {@code AFORO_TEST_DB=postgres} the same tests run on PostgreSQL 18
+ * (Testcontainers, Docker phase D1) instead of H2.
  */
+@ContextConfiguration(initializers = PostgresContainer.OptIn.class)
 @SpringBootTest(properties = {
     "aforo.test-mode=true",
     "aforo.clock-fixed=2027-03-01T12:00:00Z",

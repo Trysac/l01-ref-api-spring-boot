@@ -3,6 +3,7 @@ package dev.aforo;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import dev.aforo.application.Json;
 import dev.aforo.application.model.AuditEntryEntity;
 import dev.aforo.application.port.AuditEntryRepository;
 import java.util.List;
@@ -47,7 +48,7 @@ class OrgMemberApiTest extends ApiTestSupport {
         List<AuditEntryEntity> entries = audit.findAll().stream()
                 .filter(e -> e.getOrgId().equals(UUID.fromString(id))).toList();
         assertThat(entries).extracting(AuditEntryEntity::getAction).containsExactly("organization.create");
-        assertThat(entries.get(0).getPatch()).contains("\"op\":\"add\"").contains("\"path\":\"\"");
+        assertThat(Json.parse(entries.get(0).getPatch()).toString()).contains("\"op\":\"add\"").contains("\"path\":\"\"");
     }
 
     @Test

@@ -1,0 +1,21 @@
+# syntax=docker/dockerfile:1
+# Docker phase (odd/tasks/docker-phase.md D3). Official Eclipse Temurin JRE pinned as tag@digest
+# (docs/docker-phase.md). The boot jar is built on the host first (`make image` runs
+# `./gradlew bootJar`; tests run in `make ci`): downloading Gradle inside the build timed out
+# (E-docker-1). The jar is unpacked in layers; the runtime is the JRE, non-root, no build tools.
+FROM eclipse-temurin:25.0.5.1_2-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e AS layers
+WORKDIR /src
+COPY build/libs/*[0-9].jar app.jar
+RUN java -Djarmode=tools -jar app.jar extract --layers --launcher --destination /out
+
+FROM eclipse-temurin:25.0.5.1_2-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e
+WORKDIR /app
+RUN groupadd --system --gid 10001 aforo && useradd --system --uid 10001 --gid aforo --no-create-home aforo
+COPY --from=layers /out/dependencies/ ./
+COPY --from=layers /out/spring-boot-loader/ ./
+COPY --from=layers /out/snapshot-dependencies/ ./
+COPY --from=layers /out/application/ ./
+USER 10001:10001
+ENV SERVER_ADDRESS=0.0.0.0 SERVER_PORT=8080 JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+EXPOSE 8080
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]

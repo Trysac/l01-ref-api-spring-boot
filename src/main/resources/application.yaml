@@ -75,6 +75,7 @@ aforo:
   clock-fixed: ${AFORO_CLOCK_FIXED:}
   trusted-proxies: ${AFORO_TRUSTED_PROXIES:}
   secret-key: ${AFORO_SECRET_KEY:}
+  test-bind-any: ${AFORO_TEST_BIND_ANY:false}
 
 logging:
   level:

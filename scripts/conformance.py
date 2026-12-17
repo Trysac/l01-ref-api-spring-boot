@@ -6,6 +6,10 @@ on 20181 (`--non-test-target`, mandatory for the security verdict), waits for /r
 reports land in reports/conformance/, the summary in evidence/ (spec repo conventions).
 
 Usage: python scripts/conformance.py [--fast] [--only acceptance,race]
+
+Docker phase: AFORO_CONFORMANCE_TARGET (a running test-mode API, e.g. the compose stack) and
+AFORO_CONFORMANCE_RECEIVER_URL (the host receiver as the container sees it, passed as
+`--receiver-url`).
 """
 
 from __future__ import annotations
@@ -92,7 +96,12 @@ def main() -> int:
         print(f"needs uv and a checkout of r1-aforo-spec at {SPEC}", file=sys.stderr)
         return 2
     with ExitStack() as stack:
-        target = stack.enter_context(app(TARGET_PORT, test_mode=True))
+        # AFORO_CONFORMANCE_TARGET: an already running test-mode API, e.g. the compose stack on
+        # PostgreSQL 18 (docker phase D2); the non-test probe still runs the local jar.
+        external = os.environ.get("AFORO_CONFORMANCE_TARGET", "").rstrip("/")
+        if external:
+            _ready(external)
+        target = external or stack.enter_context(app(TARGET_PORT, test_mode=True))
         non_test = stack.enter_context(app(NON_TEST_PORT, test_mode=False))
         cmd = [uv, "run", "--frozen", "--project", str(SPEC), "aforo-conformance", "run",
                "--target", target, "--non-test-target", non_test, "--label", "L01"]
@@ -100,6 +109,8 @@ def main() -> int:
             cmd.append("--fast")
         if args.only:
             cmd += ["--only", args.only]
+        if os.environ.get("AFORO_CONFORMANCE_RECEIVER_URL"):  # the receiver as a container sees it
+            cmd += ["--receiver-url", os.environ["AFORO_CONFORMANCE_RECEIVER_URL"]]
         code = subprocess.run(cmd, cwd=SPEC, check=False).returncode
     reports = ROOT / "reports" / "conformance"
     reports.mkdir(parents=True, exist_ok=True)
