@@ -10,7 +10,11 @@ RUN java -Djarmode=tools -jar app.jar extract --layers --launcher --destination 
 
 FROM eclipse-temurin:25.0.5.1_2-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e
 WORKDIR /app
-RUN groupadd --system --gid 10001 aforo && useradd --system --uid 10001 --gid aforo --no-create-home aforo
+# Trivy found CVE-2026-150246 (HIGH) in login/passwd 1:4.13+dfsg1-4ubuntu3.2 of the pinned base; the
+# fixed Ubuntu packages are applied until the Temurin image is rebuilt (docs/docker-phase.md).
+RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade login passwd \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 aforo && useradd --system --uid 10001 --gid aforo --no-create-home aforo
 COPY --from=layers /out/dependencies/ ./
 COPY --from=layers /out/spring-boot-loader/ ./
 COPY --from=layers /out/snapshot-dependencies/ ./
