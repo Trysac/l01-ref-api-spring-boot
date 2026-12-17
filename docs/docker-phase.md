@@ -108,15 +108,42 @@ and `paketobuildpacks/ubuntu-noble-run-tiny:0.0.177@sha256:fecac62195ef25b09fc71
   Proposal: bump the builder pin when Paketo releases helpers built with Go 1.27.5 and x/net 0.64.0,
   and rescan; until then the Dockerfile image (0 High/Critical) is the one to use.
 
-### GraalVM native image (in progress)
+### GraalVM native image
 
 `./gradlew bootBuildImage -Paforo.native=true` applies `org.graalvm.buildtools.native` 1.1.21 (only
-with that property) and builds `aforo-l01:native` with the same pinned builder (`BP_NATIVE_IMAGE`).
+with that property) and builds `aforo-l01:native` with the same pinned builder (`BP_NATIVE_IMAGE`,
+BellSoft Liberica NIK; native-image heap `-J-Xmx10g`).
+
+Fixes on the way (4 rounds):
 - E017: Spring AOT sources broke `-Werror`; the flag now applies to our sources only.
-- E018: native-image ran out of heap at `-J-Xmx6g` after 18 min 36 s; with `-J-Xmx10g` the build
-  took 449 s (peak RSS 10.09 GB, CPU load 10.95). Image 553 MB.
-- E020: the binary fails at startup (`aforo/problems.yaml` not found: resources not registered for
-  native). Being fixed.
+- E018: native-image ran out of heap at `-J-Xmx6g` after 18 min 36 s; `-J-Xmx10g` works.
+- E020: the binary failed at startup (`aforo/problems.yaml` not found): `NativeHints` registers the
+  contract resources and the Flyway migrations.
+- E021: responses were written as `{}`: the API serializes records with Jackson from `byte[]`
+  handlers, so AOT could not infer them; `NativeHints` registers binding hints for every record
+  under `dev.aforo` (scanned at AOT time). Unit test `NativeHintsTest`.
+
+Final build: 5 min 41 s (native-image peak RSS 9.25 GB, CPU load 10.85). Executable 252.5 MB;
+OCI image **554 MB** (`docker image inspect`).
+
+| Image | Size | Ready on `/readyz` (3 runs) | Spring `Started` | Memory after start |
+|---|---|---|---|---|
+| Dockerfile (Temurin JRE) | 591 MB | not measured with this script | | |
+| Paketo JVM (Liberica JRE) | 794 MB | 16.8 / 17.0 / 17.1 s | 13.8-14.1 s | 339-353 MiB |
+| Paketo native | 554 MB | 1.35 / 1.37 / 1.39 s | 0.60-0.66 s | 117-118 MiB |
+
+(`docker run -m 1g`, production mode with H2, wall time from `docker run` to the first 200; the
+laptop was shared with other stacks.)
+
+- Conformance against the native container in test mode (H2 in memory, fast profile, under the
+  lock): **273/273** (acceptance 63, security 148, webhooks 6, race 5, contract 51) in 58 s; container
+  memory 292 MiB at the end. The full profile and PostgreSQL were not run against the native image.
+- Smoke in production mode: register 201 (token pair complete), login 200, create and read an
+  organization 201/200, no token 401, invalid body 422, no exception in the log.
+- Trivy image (HIGH/CRITICAL): Ubuntu 0, Java 0, **6 HIGH** in the `ca-certificates` buildpack
+  helper (Go stdlib 1.27.4, same CVEs as in the Paketo JVM image); same proposal.
+- Limits: OpenTelemetry export is switched by system properties in `main`; in a native image
+  conditional beans are fixed at build time, so OTLP export was not checked for the native build.
 
 ## D4: OWASP ZAP API scan
 
@@ -153,8 +180,11 @@ spans (`http get /readyz`) and scheduled-task spans (`task webhookDispatcher.pol
 
 ## Teardown
 
-`docker compose --profile full down -v`, `docker rmi aforo-l01:docker-phase`, the
-`aforo-l01-trivy-cache` volume removed, `docker builder prune -f`.
+`docker compose --profile full down -v`; images `aforo-l01:docker-phase`, `aforo-l01:paketo`,
+`aforo-l01:native`, the Paketo builder and run images and the devcontainer base image removed; the
+`pack-cache-*` volumes of both buildpack builds and `aforo-l01-trivy-cache` removed;
+`docker builder prune -f`. Disk checked with `df -h /c` and the size of `docker_data.vhdx` before
+every build (C: never below 60 GB free in the follow-ups).
 
 ## Incident: disk full (E015)
 
