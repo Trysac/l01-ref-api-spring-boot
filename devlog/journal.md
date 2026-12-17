@@ -74,3 +74,6 @@
 - Native: E017 (-Werror on AOT sources), E018 (native-image OOM at 6 GB, OK at 10 GB), E020
   (resources missing at start) in progress.
 - Devcontainer written, not built (base image checked).
+- Native finished: E020 (resources) and E021 (record reflection, `{}` responses) fixed with
+  NativeHints; native image 554 MB, ready in ~1.4 s, 118 MiB after start, fast conformance 273/273.
+  Every image, builder image and pack/trivy cache volume of this repo removed afterwards.
