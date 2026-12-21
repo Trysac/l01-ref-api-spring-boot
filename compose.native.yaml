@@ -1,0 +1,15 @@
+# Native image override (docker phase D3, ADR-0009): the API runs the GraalVM native image that
+# `./gradlew bootBuildImage -Paforo.native=true` builds, on the same PostgreSQL 18 stack.
+#   docker compose -f compose.yaml -f compose.native.yaml [-f compose.test.yaml] up -d --wait
+# The Paketo tiny run image has no shell, so the bash /readyz healthcheck is dropped; wait on
+# /readyz from the host instead (scripts/conformance.py does).
+services:
+  api:
+    build: !reset null
+    image: aforo-l01:native
+    environment:
+      # The Dockerfile image sets these; the Paketo image does not (it would bind 127.0.0.1 only).
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: "8080"
+    healthcheck:
+      disable: true

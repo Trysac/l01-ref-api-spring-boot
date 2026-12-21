@@ -1,6 +1,7 @@
 # ADR-0008: Operations hardening after the independent reviews
 
 - Status: accepted
+- Amended by: ADR-0009 (span export decided at run time, for the native image)
 - Date: 2026-11-21
 
 ## Context and problem statement

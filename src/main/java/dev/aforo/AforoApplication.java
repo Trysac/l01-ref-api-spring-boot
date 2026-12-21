@@ -20,18 +20,17 @@ public class AforoApplication {
     }
 
     /**
-     * OpenTelemetry export is off unless {@code OTEL_EXPORTER_OTLP_ENDPOINT} is set (spans then go
-     * to {@code <endpoint>/v1/traces} and metrics to {@code <endpoint>/v1/metrics}).
+     * OTLP metric export is off unless {@code OTEL_EXPORTER_OTLP_ENDPOINT} is set (metrics then go
+     * to {@code <endpoint>/v1/metrics}). Spans are exported by {@code OtlpSpanExport}, which reads
+     * the same variable at run time so that the native image honours it too (ADR-0009).
      *
      * @param endpoint OTLP/HTTP endpoint or null
      */
     static void enableOtlpExport(String endpoint) {
         if (endpoint != null && !endpoint.isBlank()) {
             String base = endpoint.endsWith("/") ? endpoint.substring(0, endpoint.length() - 1) : endpoint;
-            System.setProperty("management.tracing.export.enabled", "true");
             System.setProperty("management.otlp.metrics.export.enabled", "true");
             System.setProperty("management.otlp.metrics.export.url", base + "/v1/metrics");
-            System.setProperty("management.opentelemetry.tracing.export.otlp.endpoint", base + "/v1/traces");
         }
     }
 }

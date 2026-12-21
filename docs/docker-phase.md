@@ -142,8 +142,14 @@ laptop was shared with other stacks.)
   organization 201/200, no token 401, invalid body 422, no exception in the log.
 - Trivy image (HIGH/CRITICAL): Ubuntu 0, Java 0, **6 HIGH** in the `ca-certificates` buildpack
   helper (Go stdlib 1.27.4, same CVEs as in the Paketo JVM image); same proposal.
-- Limits: OpenTelemetry export is switched by system properties in `main`; in a native image
-  conditional beans are fixed at build time, so OTLP export was not checked for the native build.
+- OTLP (2026-12-21, E022, ADR-0009): span export used to be switched by system properties in `main`,
+  but Boot's exporter beans sit behind conditions that a native image evaluates at AOT time;
+  `processAot` registered no exporter, so the native image could never export spans.
+  `OtlpSpanExport` now registers the exporter always and reads `OTEL_EXPORTER_OTLP_ENDPOINT` at
+  start. Native image on the compose stack (`compose.native.yaml`, PostgreSQL 18, profile `full`):
+  Jaeger lists service `aforo-l01` with `http get /readyz`, `http get /openapi.json` and
+  `task webhookDispatcher.poll` spans. Metric export stays JVM-only. The Paketo image does not set
+  `SERVER_ADDRESS`, so `compose.native.yaml` does (E023).
 
 ## D4: OWASP ZAP API scan
 

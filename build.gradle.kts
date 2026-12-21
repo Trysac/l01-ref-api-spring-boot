@@ -40,6 +40,8 @@ dependencies {
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("io.micrometer:micrometer-registry-prometheus")
     implementation("org.springframework.boot:spring-boot-starter-opentelemetry")
+    // ADR-0009: our own run-time OTLP span exporter (works in the native image too).
+    implementation("io.opentelemetry:opentelemetry-exporter-otlp")
     implementation("com.nimbusds:nimbus-jose-jwt:10.5")
     implementation("org.bouncycastle:bcprov-jdk18on:1.85")
     implementation("com.networknt:json-schema-validator:1.5.9")

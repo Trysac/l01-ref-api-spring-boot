@@ -77,3 +77,10 @@
 - Native finished: E020 (resources) and E021 (record reflection, `{}` responses) fixed with
   NativeHints; native image 554 MB, ready in ~1.4 s, 118 MiB after start, fast conformance 273/273.
   Every image, builder image and pack/trivy cache volume of this repo removed afterwards.
+
+## 2026-12-21 — wave 2 (backlog item 8), unclean reboot
+- Started the item-8 follow-ups (MALLOC_ARENA_MAX, native image full conformance on PostgreSQL and
+  OTLP, devcontainer build, Dockerfile startup timing). About 10 minutes in, at ~16:46, the laptop
+  rebooted uncleanly while `./gradlew processAot -Paforo.native=true` ran (no image build, no
+  container of this repo running, nothing committed yet). After the restart: working tree clean,
+  no lock left, no container of this repo; resumed from the same step.

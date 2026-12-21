@@ -50,14 +50,14 @@ server:
 
 management:
   # OpenTelemetry through Micrometer Tracing (W3C traceparent in and out). Spans are exported
-  # over OTLP only when OTEL_EXPORTER_OTLP_ENDPOINT (or the traces-specific variable) is set;
-  # Spring Boot maps the OTEL_* environment variables.
+  # over OTLP only when OTEL_EXPORTER_OTLP_ENDPOINT is set, by OtlpSpanExport (ADR-0009); Boot's
+  # own span exporter stays off because its conditions are frozen at AOT time in a native image.
   tracing:
     sampling:
       probability: 1.0
     export:
       enabled: false
-  # Export is off by default; AforoApplication switches span and metric export on when
+  # Metric export is off by default; AforoApplication switches it on when
   # OTEL_EXPORTER_OTLP_ENDPOINT is set.
   otlp:
     metrics:
