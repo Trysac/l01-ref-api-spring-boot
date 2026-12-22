@@ -111,3 +111,13 @@
 - 1.25 GiB / heap 50 %: peak 1085 MiB (85 %), p99 1.85-1.92 ms; 1 GiB / heap 40 %: 861 MiB (84 %),
   p99 1.93-1.98 ms. Chose 1.25 GiB (ADR-0010 amendment); all four runs 379/379.
 - The conformance lock was held by l04 for about 30 minutes for a make ci + push before this run.
+
+## 2026-12-22 — wave 3: every vulnerability fixed (decisions delegated by Miguel)
+- Sweep before: Gradle deps 0 (193 coordinates, prod+dev); trivy fs 1 Low misconfig (DS-0026);
+  JVM image 9 Medium with a fix + 43 Medium/5 Low without; native 5 High + 1 Medium with a fix + 25
+  Medium without.
+- Fixes (ADR-0011): Temurin rebuilt digest + apt-get upgrade (E027); Paketo builder 0.0.246 / run
+  0.0.179 and no runtime CA helper (E028, the bump alone did not remove the Go stdlib Highs);
+  Dockerfile HEALTHCHECK (E029). After: 0 Critical, 0 High, 0 with a fix everywhere; residue listed
+  by ID in docs/security-notes.md.
+- C: dropped to 20-22 GB; image builds waited for the 25 GB gate; Trivy moved to the shared cache.

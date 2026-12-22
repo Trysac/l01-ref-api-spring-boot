@@ -142,10 +142,14 @@ tasks.named("check") { dependsOn(checkContract) }
 // digest (docs/docker-phase.md). `./gradlew bootBuildImage` -> aforo-l01:paketo (JVM);
 // `./gradlew bootBuildImage -Paforo.native=true` -> aforo-l01:native (GraalVM native image).
 tasks.named<org.springframework.boot.gradle.tasks.bundling.BootBuildImage>("bootBuildImage") {
-    builder = "paketobuildpacks/builder-noble-java-tiny:0.0.243@sha256:e07895a51330c2d2d7da9f9926c6e3b5aeca1b751af711cc4c2a43660f2da041"
-    runImage = "paketobuildpacks/ubuntu-noble-run-tiny:0.0.177@sha256:fecac62195ef25b09fc71e6b98d45e7ab958f816cc3be55fcc9057711ac14b54"
+    builder = "paketobuildpacks/builder-noble-java-tiny:0.0.246@sha256:db750b466bfe53bdf93c5288310c1aeff6cf67c10ee596171dc6db4acf917977"
+    runImage = "paketobuildpacks/ubuntu-noble-run-tiny:0.0.179@sha256:aac76dcf1e03412b77c200a98d8b7702186caeb687d09c682b2f228c560eb67c"
     imageName = if (nativeImage) "aforo-l01:native" else "aforo-l01:paketo"
     environment.put("BP_JVM_VERSION", "25")
+    // ADR-0011: no runtime CA-certificate helper. Its Go binary (ca-certificates buildpack 3.14.8,
+    // Go stdlib 1.27.4) carried 5 High CVEs with no buildpack release yet; the app uses no
+    // certificate bindings, and the run image's system CA store is unchanged.
+    environment.put("BP_RUNTIME_CERT_BINDING_DISABLED", "true")
     if (nativeImage) {
         environment.put("BP_NATIVE_IMAGE", "true")
         // Bound the native-image compiler on a shared laptop (WSL capped at 24 GB).
