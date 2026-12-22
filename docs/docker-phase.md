@@ -137,7 +137,17 @@ laptop was shared with other stacks.)
 
 - Conformance against the native container in test mode (H2 in memory, fast profile, under the
   lock): **273/273** (acceptance 63, security 148, webhooks 6, race 5, contract 51) in 58 s; container
-  memory 292 MiB at the end. The full profile and PostgreSQL were not run against the native image.
+  memory 292 MiB at the end.
+- Full profile against the native image on PostgreSQL 18 (2026-12-21, `make compose-native-test`
+  with the `full` profile and `AFORO_OTLP_ENDPOINT=http://jaeger:4318`, fresh database, under the
+  lock): **379/379** (acceptance 63, security 148, webhooks 6, race 5 including the 300-client
+  layer, contract 51, newman 106) in 472 s, the contract layer taking 418 s. Evidence:
+  `evidence/2026-12-21/conformance-L01-native-postgres.json`. API cgroup `memory.peak` **517 MiB**
+  (1 GiB limit; `memory.events` max 0, oom_kill 0), 146 MiB after the run; PostgreSQL 130 MiB,
+  Jaeger 71 MiB. Jaeger held traces of `http post/get/delete/patch` and
+  `task webhookDispatcher.poll` spans for service `aforo-l01` (200 traces queried).
+  Flyway logs `Unable to scan location: /db/migration/postgresql (unsupported protocol: resource)`
+  at start in the native image, but applies V1-V5 (readyz reports schema 5); noise, not changed.
 - Smoke in production mode: register 201 (token pair complete), login 200, create and read an
   organization 201/200, no token 401, invalid body 422, no exception in the log.
 - Trivy image (HIGH/CRITICAL): Ubuntu 0, Java 0, **6 HIGH** in the `ca-certificates` buildpack
@@ -177,12 +187,29 @@ spans (`http get /readyz`) and scheduled-task spans (`task webhookDispatcher.pol
 ## Not run
 
 - D7 GHCR publishing needs a `write:packages` token: Miguel's.
-- The devcontainer (`.devcontainer/devcontainer.json`, base image
-  `mcr.microsoft.com/devcontainers/java:3.1.9-25-trixie` pinned by digest, Python and Node features,
-  post-create sets the hooks path, installs uv with pipx and resolves Gradle) was **not built** with
-  the devcontainer CLI. Checked only the base image: OpenJDK 25.0.5 (`JAVA_HOME` set), Python
-  3.13.5, git, make, user `vscode`; it has no `venv` module and no Node, hence the two features.
-  `make spec` needs the r1-aforo-spec checkout next to the repo.
+
+## D7: devcontainer (built 2026-12-21)
+
+Built and started with the devcontainer CLI 0.93.0 (`npx @devcontainers/cli build|up
+--workspace-folder .`, Docker Desktop, image build lock held):
+
+| Round | Python feature | Build | `up` (post-create) | Image | Result |
+|---|---|---|---|---|---|
+| 1 | `version: 3.13` | 294 s (CPython 3.13.5 compiled from source) | failed in 1 s | 3.80 GB | `git config`: "not in a git directory" (E024) |
+| 2 | `version: os-provided` | 127 s | 160 s | 3.45 GB | post-create done |
+
+- E024: the workspace is a bind mount owned by another uid, so git refuses the repository
+  (`safe.directory`); the post-create now adds `${containerWorkspaceFolder}` to `safe.directory`
+  before setting the hooks path. Codespaces clones inside the container and is not affected.
+- The base image already ships Python 3.13.5; `os-provided` adds `venv` and pipx from the
+  distribution instead of compiling the same version (build 294 s -> 127 s, image -0.35 GB).
+- `runArgs: --memory=4g` (laptop memory rule); `.devcontainer/devcontainer-lock.json` pins the
+  feature versions by digest (node 1.7.1, python 1.8.2).
+- Checked inside: OpenJDK 25.0.5, Python 3.13.5 with `venv`, uv 0.14.0, Node 22.24.0, npm 10.9.9,
+  GNU Make 4.4.1, git 2.56.1, `core.hooksPath=.githooks`, user `vscode`, memory limit 4 GiB;
+  `./gradlew test --tests AforoApplicationTest --tests 'dev.aforo.infrastructure.config.*'`
+  BUILD SUCCESSFUL in 2 min 20 s (cold Gradle cache in the container).
+- Not run inside: `make spec` / conformance (needs the r1-aforo-spec checkout next to the repo).
 
 ## Teardown
 

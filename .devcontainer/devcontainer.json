@@ -2,10 +2,11 @@
   "name": "aforo-l01",
   "image": "mcr.microsoft.com/devcontainers/java:3.1.9-25-trixie@sha256:581eb94b5e0e2f9b33a37ef7c7297cf7777b64a990de16953bc097913d7151cd",
   "features": {
-    "ghcr.io/devcontainers/features/python:1": { "version": "3.13" },
+    "ghcr.io/devcontainers/features/python:1": { "version": "os-provided" },
     "ghcr.io/devcontainers/features/node:1": { "version": "22" }
   },
   "forwardPorts": [20180],
-  "postCreateCommand": "git config core.hooksPath .githooks && pipx install uv && ./gradlew --no-daemon dependencies -q > /dev/null",
+  "runArgs": ["--memory=4g"],
+  "postCreateCommand": "git config --global --add safe.directory ${containerWorkspaceFolder} && git config core.hooksPath .githooks && pipx install uv && ./gradlew --no-daemon dependencies -q > /dev/null",
   "remoteUser": "vscode"
 }

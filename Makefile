@@ -6,7 +6,7 @@ GRADLE := ./gradlew --no-daemon --max-workers=2
 PY ?= python
 SPEC_TAG ?= v2.0.0
 
-.PHONY: help setup spec ci e2e eval load run seed bench test conformance report test-postgres image compose-up compose-test compose-down
+.PHONY: help setup spec ci e2e eval load run seed bench test conformance report test-postgres image image-native compose-up compose-test compose-native-test compose-down
 
 help: ## List targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-14s %s\n", $$1, $$2}'
@@ -57,6 +57,9 @@ image: ## OCI image aforo-l01:docker-phase (boot jar on the host, Temurin JRE ru
 	$(GRADLE) bootJar
 	docker compose build api
 
+image-native: ## GraalVM native image aforo-l01:native (Paketo; native-image needs ~10 GB RAM)
+	$(GRADLE) bootBuildImage -Paforo.native=true
+
 compose-up: ## Production-like stack (API + PostgreSQL 18) on 127.0.0.1:20182
 	$(PY) scripts/compose_secrets.py
 	docker compose up -d --wait
@@ -64,6 +67,11 @@ compose-up: ## Production-like stack (API + PostgreSQL 18) on 127.0.0.1:20182
 compose-test: ## Same stack in test mode, then the conformance suite against it
 	$(PY) scripts/compose_secrets.py
 	docker compose -f compose.yaml -f compose.test.yaml up -d --wait
+	AFORO_CONFORMANCE_TARGET=http://127.0.0.1:20182 AFORO_CONFORMANCE_RECEIVER_URL=http://host.docker.internal:29101 $(PY) scripts/conformance.py
+
+compose-native-test: ## Native image on the same stack in test mode, then the conformance suite
+	$(PY) scripts/compose_secrets.py
+	docker compose -f compose.yaml -f compose.native.yaml -f compose.test.yaml up -d --wait
 	AFORO_CONFORMANCE_TARGET=http://127.0.0.1:20182 AFORO_CONFORMANCE_RECEIVER_URL=http://host.docker.internal:29101 $(PY) scripts/conformance.py
 
 compose-down: ## Stop the stack and drop its volumes
