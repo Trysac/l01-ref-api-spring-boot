@@ -114,8 +114,12 @@ Trivy 0.77.0 (`aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5
   `tomcat-embed-core` 11.0.27 (Tomcat `RewriteValve` rules do not stop processing; fixed in
   11.0.29; published 2026-11-19, after the wave 1 scan). The application configures no
   `RewriteValve`, so the flaw is not reachable here, but the version is still flagged. Wave 1
-  (591 MB image): 0 Critical, 0 High. Proposal: bump Tomcat to 11.0.29 (Boot `tomcat.version`
-  property, or the next Boot patch), then rerun `make ci`, the full suite and this scan (E025).
+  (591 MB image): 0 Critical, 0 High.
+- Fixed the same day (E025): Spring Boot 4.2.0 -> **4.2.1**, which manages Tomcat **11.0.30**
+  (also Framework 7.1.1, Hibernate 7.4.18, Jackson 3.1.9), so no `tomcat.version` override is needed;
+  no Gradle lockfile is used. AOT image rebuilt with `make image` (774 MB, `tomcat-embed-core-11.0.30`
+  in `/app/lib`) and rescanned the same way: **0 Critical, 0 High** (with or without a fix);
+  9 Medium with a fix, 43 Medium and 5 Low without, unchanged.
 - `fs` on the repository (vuln, secret, misconfig; `.aforo-spec`, `reports`, `build`, `.gradle`,
   `deploy/secrets` skipped): **0** High/Critical. Trivy found no Gradle lockfile, so dependencies
   are covered by the image scan of the jars, not by `fs`.

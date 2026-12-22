@@ -98,3 +98,7 @@
 - Trivy on the AOT-cache image rebuilt from 2362f9e (Trivy limited to 1 GiB): 1 Critical with a fix
   (CVE-2026-118028, tomcat-embed-core 11.0.27 -> 11.0.29, RewriteValve, not configured here), 0 High,
   Ubuntu packages clean. Recorded as E025 with a bump proposal; not fixed in this wave.
+- E025 fixed: Spring Boot 4.2.1 manages Tomcat 11.0.30, so Boot was bumped instead of overriding
+  `tomcat.version`. AOT image rebuilt with `make image` and rescanned: 0 Critical, 0 High.
+- E026: `make image` failed on Windows (make runs simple recipe lines without a shell, cmd.exe cannot
+  start `./gradlew`); `GRADLE := sh ./gradlew ...` works on both.

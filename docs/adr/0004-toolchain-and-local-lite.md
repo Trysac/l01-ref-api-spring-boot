@@ -12,7 +12,7 @@ checkout, and this repo must only read `r1-aforo-spec`.
 ## Decision
 - **Versions**: Java 25 (Corretto 25.0.3 already present in `~/.jdks`, selected through
   `JAVA_HOME` and `org.gradle.java.installations.paths`), Spring Boot 4.2.0 (the sheet says
-  4.0.x; 4.2.0 is the current stable), Gradle 9.7.1 (wrapper, taken from the local cache).
+  4.0.x; 4.2.0 is the current stable; 4.2.1 since 2026-12-21 for the Tomcat CVE, E025), Gradle 9.7.1 (wrapper, taken from the local cache).
 - **local-lite**: H2 in PostgreSQL mode with vendor-specific Flyway folders
   (`db/migration/postgresql` is the real design: `jsonb`, partial unique index; `db/migration/h2`
   mirrors it). PostgreSQL 18 runs in the Docker phase (D1, D2).

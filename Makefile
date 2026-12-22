@@ -2,7 +2,9 @@
 SHELL := /bin/sh
 .DEFAULT_GOAL := help
 export JAVA_HOME ?= $(HOME)/.jdks/corretto-25.0.3
-GRADLE := ./gradlew --no-daemon --max-workers=2
+# `sh ./gradlew`, not `./gradlew`: GNU make on Windows runs recipes without shell metacharacters
+# directly (no shell), and cmd.exe cannot start `./gradlew` (E026). `sh` works on Linux too.
+GRADLE := sh ./gradlew --no-daemon --max-workers=2
 PY ?= python
 SPEC_TAG ?= v2.0.0
 
