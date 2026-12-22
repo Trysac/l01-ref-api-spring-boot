@@ -120,6 +120,11 @@ Trivy 0.77.0 (`aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5
   no Gradle lockfile is used. AOT image rebuilt with `make image` (774 MB, `tomcat-embed-core-11.0.30`
   in `/app/lib`) and rescanned the same way: **0 Critical, 0 High** (with or without a fix);
   9 Medium with a fix, 43 Medium and 5 Low without, unchanged.
+- Native image rebuilt on Boot 4.2.1 the same day (561 MB, 549 s, native-image peak RSS 8.72 GB,
+  16.8 GB free before): Trivy **0 Critical, 5 High with a fix**, all Go stdlib 1.27.4
+  CVEs (-97044/-97048/-97049/-97050/-97053, fixed in 1.27.5) in the Paketo `ca-certificates` helper
+  binary of the pinned run image, the same family as wave 1 (6 High there). Nothing in our code or
+  in the Ubuntu packages; it needs a Paketo builder released with Go 1.27.5 (proposal in STATE.md).
 - `fs` on the repository (vuln, secret, misconfig; `.aforo-spec`, `reports`, `build`, `.gradle`,
   `deploy/secrets` skipped): **0** High/Critical. Trivy found no Gradle lockfile, so dependencies
   are covered by the image scan of the jars, not by `fs`.

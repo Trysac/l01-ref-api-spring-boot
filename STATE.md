@@ -36,6 +36,9 @@ none
 - Native image OTLP metrics: the Micrometer OTLP registry is still switched by properties in `main`
   (JVM only). Same pattern as ADR-0009 (an always-present registry gated at run time) if native
   metrics are wanted; Jaeger does not take metrics, so it needs a collector to verify.
+- Native image, 5 High with a fix (Go stdlib 1.27.4 in the Paketo `ca-certificates` helper of the
+  pinned run image): bump the builder and run image pins to a release built with Go 1.27.5, then
+  rebuild the native image (~10 min, ~9 GB RAM) and rescan. Not our code.
 - Paketo JVM image: add an equivalent training-run cache (check what the pinned buildpack
   supports) if the Paketo image is ever preferred over the Dockerfile one.
 
