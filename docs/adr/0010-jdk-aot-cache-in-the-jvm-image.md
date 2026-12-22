@@ -1,6 +1,6 @@
 # ADR-0010: JDK 25 AOT cache in the JVM image; no malloc arena cap
 
-- Status: accepted
+- Status: accepted, amended 2026-12-22 (API memory limit 1.25 GiB)
 - Date: 2026-12-21
 - Amends: ADR-0003 (JVM start-up profile)
 
@@ -44,3 +44,26 @@ k6: `bench/k6-openapi.js`, 300 req/s for 30 s, two runs each, all 200. `memory.e
 ## Validation
 Full conformance against the image (evidence `evidence/2026-12-21/conformance-L01-jvm-aotcache-postgres.json`);
 `-Xlog:aot` shows "Using AOT-linked classes: true". Revisit the 1 GiB limit if the peak grows past 95 %.
+
+## Amendment (2026-12-22): API memory limit 1.25 GiB
+
+After the Spring Boot 4.2.1 bump (E025) the full suite drove the API to 1020 MiB of its 1 GiB limit,
+past the 95 % mark set above. Two repeats on the same image confirmed it (1005 and 972 MiB, 98 % and
+95 %). Two fixes were measured, one run each, same protocol (full profile with Jaeger on PostgreSQL 18,
+fresh database, under the lock, cgroup `memory.peak`, then `bench/k6-openapi.js` 300 req/s for 30 s
+twice); `memory.events` max 0 and 379/379 in every run:
+
+| Configuration | Heap max | Peak / limit | Suite time | k6 p99 (two runs) |
+|---|---|---|---|---|
+| 1 GiB, `MaxRAMPercentage=50` (repeat 1) | 512 MiB | 1005 / 1024 MiB (98 %) | 465 s | 1.90 / 1.87 ms |
+| 1 GiB, `MaxRAMPercentage=50` (repeat 2) | 512 MiB | 972 / 1024 MiB (95 %) | 470 s | 1.93 / 1.88 ms |
+| **1.25 GiB, `MaxRAMPercentage=50`** | 640 MiB | **1085 / 1280 MiB (85 %)** | 466 s | **1.92 / 1.85 ms** |
+| 1 GiB, `MaxRAMPercentage=40` | 410 MiB | 861 / 1024 MiB (84 %) | 465 s | 1.98 / 1.93 ms |
+
+Both fixes keep the peak under 90 % of their limit. The 1.25 GiB limit is chosen: it has the better
+p99 (same as the 1 GiB baseline) and keeps the heap at 50 %, while the 40 % heap was the slowest of
+the four. The latency gap is small (about 0.06 ms, within run-to-run spread), and the 1.25 GiB limit
+reserves 256 MiB more of the shared laptop's RAM; if RAM becomes the constraint, 1 GiB with
+`MaxRAMPercentage=40` is the measured fallback. `compose.yaml` sets `mem_limit: 1280m`; the
+Dockerfile keeps `MaxRAMPercentage=50`; the native override keeps 1 GiB (peak 517 MiB). Evidence:
+`evidence/2026-12-22/conformance-L01-jvm-{rep1,rep2,mem125,ram40}-postgres.json`.

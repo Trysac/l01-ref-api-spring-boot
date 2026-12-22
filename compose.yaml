@@ -32,7 +32,7 @@ services:
     env_file: [deploy/secrets/api.env] # SPRING_DATASOURCE_PASSWORD, AFORO_SECRET_KEY; never committed
     read_only: true
     tmpfs: [/tmp]
-    mem_limit: 1g
+    mem_limit: 1280m # ADR-0010 amendment: peak 85 % of 1.25 GiB (1 GiB reached 95-99 %)
     ports: ["127.0.0.1:20182:8080"]
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /readyz HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200 '"]

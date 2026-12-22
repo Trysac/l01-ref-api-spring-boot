@@ -105,3 +105,9 @@
 - After the bump: make ci green, full suite 379/379 on PostgreSQL (473 s), native fast 273/273.
   JVM API memory.peak 1020 MiB of 1 GiB (no limit event), above the ADR-0010 95 % mark: left open.
 - Native image rebuilt (8.72 GB peak RSS): Trivy 0 Critical, 5 High in the Paketo Go helper.
+
+## 2026-12-22 — API memory limit (wave 2 close)
+- Two repeats of the full suite at 1 GiB on the Boot 4.2.1 image: peak 1005 and 972 MiB (98 %, 95 %).
+- 1.25 GiB / heap 50 %: peak 1085 MiB (85 %), p99 1.85-1.92 ms; 1 GiB / heap 40 %: 861 MiB (84 %),
+  p99 1.93-1.98 ms. Chose 1.25 GiB (ADR-0010 amendment); all four runs 379/379.
+- The conformance lock was held by l04 for about 30 minutes for a make ci + push before this run.

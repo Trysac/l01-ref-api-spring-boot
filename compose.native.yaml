@@ -11,5 +11,6 @@ services:
       # The Dockerfile image sets these; the Paketo image does not (it would bind 127.0.0.1 only).
       SERVER_ADDRESS: 0.0.0.0
       SERVER_PORT: "8080"
+    mem_limit: 1g # the native image peaked at 517 MiB; it keeps the 1 GiB limit
     healthcheck:
       disable: true

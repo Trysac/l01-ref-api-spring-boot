@@ -20,7 +20,7 @@ Código completo y verificado en local (make ci verde: 420 pruebas, conformidad 
 none
 
 ## Next step
-- Contract 2.0.0 done (spec issue #3 fixed by uniform invitations). Docker phase authorized 2026-12-17: D1, D2 (379/379 on compose), D4 (ZAP 0 High/Medium), D5, D6 done; D3 image + Trivy + Paketo + native done; API memory 1 GB; see docs/docker-phase.md.
+- Contract 2.0.0 done (spec issue #3 fixed by uniform invitations). Docker phase authorized 2026-12-17: D1, D2 (379/379 on compose), D4 (ZAP 0 High/Medium), D5, D6 done; D3 image + Trivy + Paketo + native done; API memory 1.25 GiB since 2026-12-22 (ADR-0010 amendment); see docs/docker-phase.md.
 - 2026-12-21 (backlog item 8): native image 379/379 on PostgreSQL 18 (peak 517 MiB) with OTLP traces
   in Jaeger after E022 (ADR-0009); `MALLOC_ARENA_MAX=2` did not lower the peak (946 vs 921 MiB), not
   adopted; JDK AOT cache halves JVM start-up (ready 7.5-8.3 s vs 13.4-16.6 s, ADR-0010); devcontainer
@@ -28,10 +28,6 @@ none
   (Tomcat 11.0.27, E025); fixed by Spring Boot 4.2.1 (Tomcat 11.0.30): 0 Critical, 0 High. Proposals below.
 
 ## Proposals (bigger improvements, not done)
-- **Open, above the ADR-0010 threshold**: after Boot 4.2.1 the JVM API peaked at 1020 MiB of its
-  1 GiB limit in the full suite (no limit hit: `memory.events` max 0; 921-949 MiB before). One run
-  only, so it may be spread or the new Hibernate/Framework patch. Next: repeat the run, and if it
-  holds, either 1.25 GiB for the API or `MaxRAMPercentage=40` (measure both, laptop RAM is shared).
 - JVM GC in the 1 GiB container: the JVM picks SerialGC by ergonomics (under the server-class
   threshold), so the 512 MiB heap stays fully committed and pauses are single-threaded on a 16-CPU
   host. Proposal: measure `-XX:+UseG1GC` (and G1 with `-XX:MaxRAMPercentage=40`) with the same
@@ -52,7 +48,7 @@ none
 | B1 | Full Aforo contract 1.0.0 in Spring Boot, green on the conformance suite | done (344/344, v1.0.0) | `make ci && make e2e` |
 | B3 | Contract 1.1.0 (#15-#18 changed, #7 pinned) | done (350/350, v1.0.1) | `make ci && make e2e` |
 | B4 | Contract 2.0.0 (uniform invitations RN-15, #16 erratum) | done (379/379, v1.1.0) | `make ci && make e2e` |
-| B2 | Docker phase: PostgreSQL 18, compose, images, ZAP | D1-D6 done; API 1 GB / heap 50 % (379/379, peak 921 MiB; with AOT cache 949 MiB, ready ~7.8 s); native 379/379 on PostgreSQL, peak 517 MiB, OTLP; devcontainer built (D7); GHCR needs-miguel | `docker compose up -d --wait` |
+| B2 | Docker phase: PostgreSQL 18, compose, images, ZAP | D1-D6 done; API 1.25 GiB / heap 50 % (379/379, peak 1085 MiB = 85 %; at 1 GiB it reached 95-99 % on Boot 4.2.1), AOT cache ready ~7.8 s; native 379/379 on PostgreSQL, peak 517 MiB, OTLP; devcontainer built (D7); GHCR needs-miguel | `docker compose up -d --wait` |
 
 ## Ports
 | Port | Use |

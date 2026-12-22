@@ -28,7 +28,7 @@ PostgreSQL 18.7: 150/150 in 3 min 20 s (first run 148/150, E014: two tests compa
 ## D2: compose stack and the full conformance suite
 
 `compose.yaml` (PostgreSQL 18.7 with `mem_limit: 512m` and `pg_isready`; API read-only with `/tmp`
-tmpfs, `mem_limit: 1g` (see below), a bash `/readyz` healthcheck) and `compose.test.yaml` (test mode plus
+tmpfs, `mem_limit: 1280m` since 2026-12-22 (see below; 1g before), a bash `/readyz` healthcheck) and `compose.test.yaml` (test mode plus
 `AFORO_TEST_BIND_ANY=true`, honoured only with test mode; the port stays published on 127.0.0.1).
 Secrets: `python scripts/compose_secrets.py` (random, git-ignored, never printed). The suite runs on
 the host with `AFORO_CONFORMANCE_TARGET=http://127.0.0.1:20182` and
@@ -130,8 +130,11 @@ Trivy 0.77.0 (`aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5
   `evidence/2026-12-21/conformance-L01-jvm-boot421-postgres.json`); native image on the same stack,
   fast profile: 273/273. API `memory.peak` in the full run **1020 MiB of the 1 GiB limit**
   (`memory.events` max 0, oom_kill 0; 896 MiB after the run), against 921-949 MiB in the three
-  runs before the bump. ADR-0010 set 95 % as the point to revisit the limit; this run is above it
-  (open item in STATE.md, not changed here).
+  runs before the bump. ADR-0010 set 95 % as the point to revisit the limit; this run is above it.
+- Limit revisited (2026-12-22, ADR-0010 amendment): two repeats at 1 GiB peaked at 1005 and 972 MiB;
+  1.25 GiB with heap 50 % peaked at 1085 MiB (85 %, k6 p99 1.85-1.92 ms) and 1 GiB with heap 40 % at
+  861 MiB (84 %, p99 1.93-1.98 ms), all 379/379 in 465-470 s. The API now runs with
+  `mem_limit: 1280m`; the native override keeps 1 GiB.
 - `fs` on the repository (vuln, secret, misconfig; `.aforo-spec`, `reports`, `build`, `.gradle`,
   `deploy/secrets` skipped): **0** High/Critical. Trivy found no Gradle lockfile, so dependencies
   are covered by the image scan of the jars, not by `fs`.
