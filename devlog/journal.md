@@ -95,3 +95,6 @@
   python feature `os-provided` (build 294 s -> 127 s). Tools and unit tests checked inside.
 - README no longer says the Docker phase, OCI and native images are pending.
 - Lock waits: the conformance lock was held by other repos for long stretches (one holder ~67 min).
+- Trivy on the AOT-cache image rebuilt from 2362f9e (Trivy limited to 1 GiB): 1 Critical with a fix
+  (CVE-2026-118028, tomcat-embed-core 11.0.27 -> 11.0.29, RewriteValve, not configured here), 0 High,
+  Ubuntu packages clean. Recorded as E025 with a bump proposal; not fixed in this wave.

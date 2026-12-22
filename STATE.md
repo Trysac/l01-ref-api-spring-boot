@@ -24,9 +24,13 @@ none
 - 2026-12-21 (backlog item 8): native image 379/379 on PostgreSQL 18 (peak 517 MiB) with OTLP traces
   in Jaeger after E022 (ADR-0009); `MALLOC_ARENA_MAX=2` did not lower the peak (946 vs 921 MiB), not
   adopted; JDK AOT cache halves JVM start-up (ready 7.5-8.3 s vs 13.4-16.6 s, ADR-0010); devcontainer
-  built and started with the devcontainer CLI (E024). Proposals below.
+  built and started with the devcontainer CLI (E024). Trivy on the AOT image: 1 Critical with a
+  fix (Tomcat, E025), 0 High; wave 1 image had 0/0. Proposals below.
 
 ## Proposals (bigger improvements, not done)
+- Tomcat 11.0.27 -> 11.0.29 (E025): Trivy on the AOT image (2026-12-21) reports CVE-2026-118028,
+  Critical with a fix, in `tomcat-embed-core` (RewriteValve, not configured here). Bump the
+  `tomcat.version` property or Boot, then `make ci`, the full suite on PostgreSQL and Trivy again.
 - JVM GC in the 1 GiB container: the JVM picks SerialGC by ergonomics (under the server-class
   threshold), so the 512 MiB heap stays fully committed and pauses are single-threaded on a 16-CPU
   host. Proposal: measure `-XX:+UseG1GC` (and G1 with `-XX:MaxRAMPercentage=40`) with the same

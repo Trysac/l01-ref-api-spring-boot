@@ -98,8 +98,8 @@ user 10001, read-only root filesystem in compose). Building inside the container
 cache. Since 2026-12-21 (ADR-0010) the build also runs a training start that writes a JDK 25 AOT
 cache (`app.aot`, 143 MiB) and the image starts with `-XX:AOTCache=app.aot -jar app.jar`: 774 MB,
 build 48 s, ready in 7.5-8.3 s instead of 13.4-16.6 s, full suite 379/379 on PostgreSQL with a
-`memory.peak` of 949 MiB (921 MiB before). The Trivy figures below are for the 591 MB image; the
-AOT change adds only the cache file and the same jars (not rescanned).
+`memory.peak` of 949 MiB (921 MiB before). The Trivy figures below the first list are for the
+591 MB image; the AOT image was scanned on its own (next paragraph).
 
 Trivy 0.77.0 (`aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36`):
 
@@ -107,6 +107,15 @@ Trivy 0.77.0 (`aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5
   `passwd` 1:4.13+dfsg1-4ubuntu3.2 of the pinned Temurin base (fixed in 3.4; the base tag had no
   newer digest on Docker Hub). The Dockerfile now upgrades those two packages (E016). Rebuilt image:
   **0** High/Critical (Ubuntu 24.04 packages and the Java jars).
+- AOT-cache image (2026-12-21, rebuilt from `2362f9e`, 774 MB, `image --scanners vuln`, Trivy
+  container limited to 1 GiB, fresh vulnerability DB): **1 Critical with a fix, 0 High** (with or
+  without a fix); 9 Medium with a fix, 43 Medium and 5 Low without. Ubuntu 24.04 packages: no
+  High/Critical. The Critical is in the jars, not in the AOT cache: CVE-2026-118028 in
+  `tomcat-embed-core` 11.0.27 (Tomcat `RewriteValve` rules do not stop processing; fixed in
+  11.0.29; published 2026-11-19, after the wave 1 scan). The application configures no
+  `RewriteValve`, so the flaw is not reachable here, but the version is still flagged. Wave 1
+  (591 MB image): 0 Critical, 0 High. Proposal: bump Tomcat to 11.0.29 (Boot `tomcat.version`
+  property, or the next Boot patch), then rerun `make ci`, the full suite and this scan (E025).
 - `fs` on the repository (vuln, secret, misconfig; `.aforo-spec`, `reports`, `build`, `.gradle`,
   `deploy/secrets` skipped): **0** High/Critical. Trivy found no Gradle lockfile, so dependencies
   are covered by the image scan of the jars, not by `fs`.
