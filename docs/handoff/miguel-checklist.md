@@ -6,7 +6,7 @@ Código completo y verificado en local (make ci verde: 420 pruebas, conformidad 
 
 ## Falta (Miguel)
 
-- [ ] CI en Linux — ejecutar `make setup && make spec && make ci` en una máquina Linux (o CI de Linux de Miguel) — no hay WSL Ubuntu en el PC principal y no se usa Actions
+- [x] CI en Linux — `make setup && make ci` en verde el 2026-12-22 (clon limpio de 8caab4b, Ubuntu 24.04 en WSL2, Temurin 25.0.5.1): 425 pruebas (152 Gradle + 273 de conformidad), 0 fallos, 0 omitidas; las de etiqueta `docker` quedan fuera sin Docker (`make test-postgres`, no ejecutado). Antes hubo que corregir el modo de `gradlew` y el origen de la spec en `make spec`
 - [ ] Escaneo Trivy de la imagen y del repositorio — `docker run --rm -v "$PWD:/w" aquasec/trivy:latest fs /w` y sobre la imagen construida — requiere Docker y su autorización
 - [ ] Fase Docker: PostgreSQL 18, compose, imagen y ZAP — ver odd/tasks/docker-phase.md D1-D4 — la autorización de ejecución de contenedores de larga duración es de Miguel
 - [ ] Revisión independiente pendiente — la lanza la sesión padre; este repo no incluye `docs/review/independent-review-*.md` — la revisión debe venir de un revisor distinto

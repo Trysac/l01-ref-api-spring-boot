@@ -7,6 +7,8 @@ export JAVA_HOME ?= $(HOME)/.jdks/corretto-25.0.3
 GRADLE := sh ./gradlew --no-daemon --max-workers=2
 PY ?= python
 SPEC_TAG ?= v2.0.0
+# A sibling checkout when present, otherwise the GitHub repository.
+SPEC_REPO ?= $(if $(wildcard ../r1-aforo-spec/.git),../r1-aforo-spec,https://github.com/Trysac/r1-aforo-spec.git)
 
 .PHONY: help setup spec ci e2e eval load run seed bench test conformance report test-postgres image image-native compose-up compose-test compose-native-test compose-down
 
@@ -18,7 +20,7 @@ setup: spec ## Resolve Gradle deps, prepare the pinned spec checkout, install th
 	git config core.hooksPath .githooks
 
 spec: ## Clone r1-aforo-spec at SPEC_TAG into .aforo-spec (read only) and set it up
-	@if [ ! -d .aforo-spec ]; then git clone --depth 1 --branch $(SPEC_TAG) ../r1-aforo-spec .aforo-spec; fi
+	@if [ ! -d .aforo-spec ]; then git clone --depth 1 --branch $(SPEC_TAG) $(SPEC_REPO) .aforo-spec; fi
 	cd .aforo-spec && uv sync --frozen && npm ci --no-audit --no-fund && uv run --frozen python scripts/install_hurl.py
 
 test: ## Unit, slice and architecture tests with coverage

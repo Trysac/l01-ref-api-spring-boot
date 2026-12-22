@@ -121,3 +121,8 @@
   Dockerfile HEALTHCHECK (E029). After: 0 Critical, 0 High, 0 with a fix everywhere; residue listed
   by ID in docs/security-notes.md.
 - C: dropped to 20-22 GB; image builds waited for the 25 GB gate; Trivy moved to the shared cache.
+
+## 2026-12-22 · first `make ci` on Linux
+
+- Clean clone of 8caab4b on Ubuntu 24.04 (WSL2). `make spec` failed without a sibling `../r1-aforo-spec`; it now falls back to GitHub, as the other implementations do.
+- `make ci` failed with `PermissionError: gradlew` (mode 100644); `gradlew` and `.githooks/pre-push` are now 100755. Green afterwards: 425 tests, 0 failed.
