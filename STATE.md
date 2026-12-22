@@ -28,6 +28,10 @@ none
   (Tomcat 11.0.27, E025); fixed by Spring Boot 4.2.1 (Tomcat 11.0.30): 0 Critical, 0 High. Proposals below.
 
 ## Proposals (bigger improvements, not done)
+- **Open, above the ADR-0010 threshold**: after Boot 4.2.1 the JVM API peaked at 1020 MiB of its
+  1 GiB limit in the full suite (no limit hit: `memory.events` max 0; 921-949 MiB before). One run
+  only, so it may be spread or the new Hibernate/Framework patch. Next: repeat the run, and if it
+  holds, either 1.25 GiB for the API or `MaxRAMPercentage=40` (measure both, laptop RAM is shared).
 - JVM GC in the 1 GiB container: the JVM picks SerialGC by ergonomics (under the server-class
   threshold), so the 512 MiB heap stays fully committed and pauses are single-threaded on a 16-CPU
   host. Proposal: measure `-XX:+UseG1GC` (and G1 with `-XX:MaxRAMPercentage=40`) with the same

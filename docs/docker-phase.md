@@ -125,6 +125,13 @@ Trivy 0.77.0 (`aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5
   CVEs (-97044/-97048/-97049/-97050/-97053, fixed in 1.27.5) in the Paketo `ca-certificates` helper
   binary of the pinned run image, the same family as wave 1 (6 High there). Nothing in our code or
   in the Ubuntu packages; it needs a Paketo builder released with Go 1.27.5 (proposal in STATE.md).
+- Verification after the bump (under the lock): `make ci` green; full profile on PostgreSQL 18 against
+  the rebuilt AOT image with Jaeger: **379/379** in 473 s (evidence
+  `evidence/2026-12-21/conformance-L01-jvm-boot421-postgres.json`); native image on the same stack,
+  fast profile: 273/273. API `memory.peak` in the full run **1020 MiB of the 1 GiB limit**
+  (`memory.events` max 0, oom_kill 0; 896 MiB after the run), against 921-949 MiB in the three
+  runs before the bump. ADR-0010 set 95 % as the point to revisit the limit; this run is above it
+  (open item in STATE.md, not changed here).
 - `fs` on the repository (vuln, secret, misconfig; `.aforo-spec`, `reports`, `build`, `.gradle`,
   `deploy/secrets` skipped): **0** High/Critical. Trivy found no Gradle lockfile, so dependencies
   are covered by the image scan of the jars, not by `fs`.

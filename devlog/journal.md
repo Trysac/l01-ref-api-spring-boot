@@ -102,3 +102,6 @@
   `tomcat.version`. AOT image rebuilt with `make image` and rescanned: 0 Critical, 0 High.
 - E026: `make image` failed on Windows (make runs simple recipe lines without a shell, cmd.exe cannot
   start `./gradlew`); `GRADLE := sh ./gradlew ...` works on both.
+- After the bump: make ci green, full suite 379/379 on PostgreSQL (473 s), native fast 273/273.
+  JVM API memory.peak 1020 MiB of 1 GiB (no limit event), above the ADR-0010 95 % mark: left open.
+- Native image rebuilt (8.72 GB peak RSS): Trivy 0 Critical, 5 High in the Paketo Go helper.
