@@ -20,7 +20,7 @@ Código completo y verificado en local (make ci verde: 420 pruebas, conformidad 
 none
 
 ## Next step
-- Contract 2.0.0 done (spec issue #3 fixed by uniform invitations). Docker phase authorized 2026-12-17: D1, D2 (379/379 on compose), D4 (ZAP 0 High/Medium), D5, D6 done; D3 image + Trivy + Paketo + native done; API memory 1.25 GiB since 2026-12-22 (ADR-0010 amendment); see docs/docker-phase.md.
+- Contract 2.0.0 done (spec issue #3 fixed by uniform invitations). Docker phase authorized 2026-12-17: D1, D2 (379/379 on compose), D4 (ZAP 0 High/Medium), D5, D6 done; D3 image + Trivy + Paketo + native done; API 1 GiB with G1 since 2026-12-22 (ADR-0010 amendment 2); wave 3 sweep 2026-12-22: 0 Critical/High and 0 findings with a fix in fs, dependencies and both images (ADR-0011, residue by ID in docs/security-notes.md); see docs/docker-phase.md.
 - 2026-12-21 (backlog item 8): native image 379/379 on PostgreSQL 18 (peak 517 MiB) with OTLP traces
   in Jaeger after E022 (ADR-0009); `MALLOC_ARENA_MAX=2` did not lower the peak (946 vs 921 MiB), not
   adopted; JDK AOT cache halves JVM start-up (ready 7.5-8.3 s vs 13.4-16.6 s, ADR-0010); devcontainer
@@ -28,17 +28,15 @@ none
   (Tomcat 11.0.27, E025); fixed by Spring Boot 4.2.1 (Tomcat 11.0.30): 0 Critical, 0 High. Proposals below.
 
 ## Proposals (bigger improvements, not done)
-- JVM GC in the 1 GiB container: the JVM picks SerialGC by ergonomics (under the server-class
-  threshold), so the 512 MiB heap stays fully committed and pauses are single-threaded on a 16-CPU
-  host. Proposal: measure `-XX:+UseG1GC` (and G1 with `-XX:MaxRAMPercentage=40`) with the same
-  protocol (full suite peak, k6 p99, race layer time) before changing the limit; NMT
-  (`-XX:NativeMemoryTracking=summary`) to split the ~400 MiB of native memory. One lock session.
+- JVM native memory: NMT (`-XX:NativeMemoryTracking=summary`) to split the ~400 MiB outside the
+  heap (G1 measured and adopted 2026-12-22, ADR-0010 amendment 2).
 - Native image OTLP metrics: the Micrometer OTLP registry is still switched by properties in `main`
   (JVM only). Same pattern as ADR-0009 (an always-present registry gated at run time) if native
   metrics are wanted; Jaeger does not take metrics, so it needs a collector to verify.
-- Native image, 5 High with a fix (Go stdlib 1.27.4 in the Paketo `ca-certificates` helper of the
-  pinned run image): bump the builder and run image pins to a release built with Go 1.27.5, then
-  rebuild the native image (~10 min, ~9 GB RAM) and rescan. Not our code.
+- Paketo JVM comparison image (not shipped): 1 High + 1 Medium in the `jvm-vendors` helper
+  (x/net 0.63.0); rebuild and rescan when Paketo releases it with x/net >= 0.64.0 (ADR-0011).
+- Runtime certificate bindings in the Paketo images: the CA helper is disabled (ADR-0011); turn it
+  back on only with a `ca-certificates` buildpack built with Go >= 1.27.5, and rescan.
 - Paketo JVM image: add an equivalent training-run cache (check what the pinned buildpack
   supports) if the Paketo image is ever preferred over the Dockerfile one.
 
@@ -48,7 +46,7 @@ none
 | B1 | Full Aforo contract 1.0.0 in Spring Boot, green on the conformance suite | done (344/344, v1.0.0) | `make ci && make e2e` |
 | B3 | Contract 1.1.0 (#15-#18 changed, #7 pinned) | done (350/350, v1.0.1) | `make ci && make e2e` |
 | B4 | Contract 2.0.0 (uniform invitations RN-15, #16 erratum) | done (379/379, v1.1.0) | `make ci && make e2e` |
-| B2 | Docker phase: PostgreSQL 18, compose, images, ZAP | D1-D6 done; API 1.25 GiB / heap 50 % (379/379, peak 1085 MiB = 85 %; at 1 GiB it reached 95-99 % on Boot 4.2.1), AOT cache ready ~7.8 s; native 379/379 on PostgreSQL, peak 517 MiB, OTLP; devcontainer built (D7); GHCR needs-miguel | `docker compose up -d --wait` |
+| B2 | Docker phase: PostgreSQL 18, compose, images, ZAP | D1-D6 done; API 1 GiB / G1 / heap 50 % (379/379, peak 765 MiB = 75 %; SerialGC needed 1.25 GiB), AOT cache ready ~8-10 s; native 379/379 on PostgreSQL, peak 443 MiB, OTLP; wave 3 vulnerabilities 0 fixable left (ADR-0011); devcontainer built (D7); GHCR needs-miguel | `docker compose up -d --wait` |
 
 ## Ports
 | Port | Use |

@@ -46,7 +46,11 @@ limited to 1 GiB, shared vulnerability DB), all severities.
 | JVM image `aforo-l01:docker-phase` | 9 Medium with a fix; 43 Medium, 5 Low without | 0 with a fix; 43 Medium, 5 Low without |
 | Native image `aforo-l01:native` | 5 High and 1 Medium with a fix (Go stdlib in the Paketo CA helper); 25 Medium without | 0 with a fix; 25 Medium without |
 
-Critical and High: 0 everywhere after the fixes.
+Critical and High: 0 in the shipped images and in fs after the fixes. Not shipped: the Paketo JVM
+comparison image (`./gradlew bootBuildImage` -> `aforo-l01:paketo`, not built or run by compose,
+`make` or CI) keeps CVE-2026-97044 (High) and CVE-2026-97047 (Medium) in golang.org/x/net 0.63.0
+inside the `jvm-vendors` buildpack helper (newest release 1.3.0); fixed in x/net 0.64.0, waiting for
+a Paketo release. It is not to be run or published until then (ADR-0011).
 
 ### Accepted residue: JVM image (48 package findings, Ubuntu 24.04, no fixed version published)
 

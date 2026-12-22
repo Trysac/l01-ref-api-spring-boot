@@ -21,7 +21,8 @@ COPY --from=layers /out/dependencies/ ./
 COPY --from=layers /out/spring-boot-loader/ ./
 COPY --from=layers /out/snapshot-dependencies/ ./
 COPY --from=layers /out/application/ ./
-ENV SERVER_ADDRESS=0.0.0.0 SERVER_PORT=8080 JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError"
+# ADR-0010 amendment 2: G1, not the SerialGC that JVM ergonomics picks for containers under 1792 MiB.
+ENV SERVER_ADDRESS=0.0.0.0 SERVER_PORT=8080 JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=50 -XX:+ExitOnOutOfMemoryError -XX:+UseG1GC"
 # Training start (in-memory H2, stops after the context refresh) records the AOT cache.
 RUN java -XX:AOTCacheOutput=app.aot -Dspring.context.exit=onRefresh -jar app.jar
 USER 10001:10001

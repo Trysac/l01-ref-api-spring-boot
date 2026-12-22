@@ -67,3 +67,26 @@ reserves 256 MiB more of the shared laptop's RAM; if RAM becomes the constraint,
 `MaxRAMPercentage=40` is the measured fallback. `compose.yaml` sets `mem_limit: 1280m`; the
 Dockerfile keeps `MaxRAMPercentage=50`; the native override keeps 1 GiB (peak 517 MiB). Evidence:
 `evidence/2026-12-22/conformance-L01-jvm-{rep1,rep2,mem125,ram40}-postgres.json`.
+
+## Amendment 2 (2026-12-22): G1 at 1 GiB
+
+Status: Accepted (decision delegated by Miguel, 2026-12-22).
+
+Below 1792 MiB and 2 CPUs JVM ergonomics picks SerialGC, which keeps the whole heap committed. G1 was
+measured on the wave 3 image (ADR-0011), same protocol as the first amendment, 379/379 and
+`memory.events` max 0 in every run:
+
+| Configuration | Peak / limit | Suite time | k6 p99 (two runs) |
+|---|---|---|---|
+| SerialGC, 1.25 GiB (run 1, host busy with another line's build) | 1187 / 1280 MiB (93 %) | 625 s | 5.73 / 5.62 ms |
+| SerialGC, 1.25 GiB (run 2) | 1170 / 1280 MiB (91 %) | 468 s | 2.19 / 1.88 ms |
+| G1, 1.25 GiB | 717 / 1280 MiB (56 %) | 559 s | 1.95 / 1.94 ms |
+| **G1, 1 GiB** | **765 / 1024 MiB (75 %)** | **483 s** | **1.95 / 1.89 ms** |
+
+On the wave 3 image SerialGC went past 90 % of 1.25 GiB, while G1 returns unused heap and stayed at
+56-75 %. Latency is the same within run-to-run spread, and the suite time follows host load (the
+other lines share the laptop), not the collector. The JDK AOT cache still loads under G1 ("Using
+AOT-linked classes: true"; only the archived heap objects are relocated instead of mapped); container
+start under G1 was 7.8-9.7 s against 7.1-9.2 s for Serial, inside the same drift. Chosen: G1 in the
+Dockerfile (`-XX:+UseG1GC` in `JAVA_TOOL_OPTIONS`) and `mem_limit: 1g` back in compose.yaml: lower
+peak, 256 MiB less RAM reserved. Evidence: `evidence/2026-12-22/conformance-L01-jvm-{w3serial,w3serial2,w3g1,w3g1x1g}-postgres.json`.

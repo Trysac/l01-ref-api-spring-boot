@@ -28,7 +28,7 @@ PostgreSQL 18.7: 150/150 in 3 min 20 s (first run 148/150, E014: two tests compa
 ## D2: compose stack and the full conformance suite
 
 `compose.yaml` (PostgreSQL 18.7 with `mem_limit: 512m` and `pg_isready`; API read-only with `/tmp`
-tmpfs, `mem_limit: 1280m` since 2026-12-22 (see below; 1g before), a bash `/readyz` healthcheck) and `compose.test.yaml` (test mode plus
+tmpfs, `mem_limit: 1g` with G1 since 2026-12-22 wave 3 (1280m with SerialGC earlier that day; see below), a bash `/readyz` healthcheck) and `compose.test.yaml` (test mode plus
 `AFORO_TEST_BIND_ANY=true`, honoured only with test mode; the port stays published on 127.0.0.1).
 Secrets: `python scripts/compose_secrets.py` (random, git-ignored, never printed). The suite runs on
 the host with `AFORO_CONFORMANCE_TARGET=http://127.0.0.1:20182` and
@@ -135,6 +135,23 @@ Trivy 0.77.0 (`aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5
   1.25 GiB with heap 50 % peaked at 1085 MiB (85 %, k6 p99 1.85-1.92 ms) and 1 GiB with heap 40 % at
   861 MiB (84 %, p99 1.93-1.98 ms), all 379/379 in 465-470 s. The API now runs with
   `mem_limit: 1280m`; the native override keeps 1 GiB.
+- G1 (2026-12-22, ADR-0010 amendment 2): on the wave 3 image SerialGC peaked at 1170-1187 MiB of
+  1.25 GiB; G1 peaked at 717 MiB at 1.25 GiB and 765 MiB (75 %) at 1 GiB, p99 1.89-1.95 ms, 379/379.
+  The image now sets `-XX:+UseG1GC` and compose.yaml is back to `mem_limit: 1g`.
+
+### Wave 3 sweep (2026-12-22, ADR-0011)
+
+Every finding with a fix fixed; counts before -> after (Trivy 0.77.0, all severities):
+- Gradle dependencies, prod and dev (193 coordinates): 0 -> 0.
+- `trivy fs` on tracked files: 1 Low misconfig (DS-0026, no HEALTHCHECK) -> 0.
+- JVM image: 9 Medium with a fix -> 0 (rebuilt Temurin digest + `apt-get upgrade`); 43 Medium and
+  5 Low without a fix remain, listed by ID in docs/security-notes.md. 0 Critical, 0 High.
+- Native image: 5 High + 1 Medium with a fix -> 0 (Paketo builder 0.0.246, run image 0.0.179, runtime
+  CA helper disabled; the pin bump alone kept the Go 1.27.4 helper); 25 Medium without a fix remain.
+  Native image 551 MB; full profile on PostgreSQL 18 with Jaeger 379/379 in 470 s, peak 443 MiB.
+- Paketo JVM comparison image (not shipped): 5 High fixed by the same CA-helper setting; 1 High +
+  1 Medium remain in the `jvm-vendors` helper (x/net 0.63.0, no Paketo release with 0.64.0 yet).
+- JVM image with the fixes: 379/379 (runs in the table of ADR-0010 amendment 2), 790 MB.
 - `fs` on the repository (vuln, secret, misconfig; `.aforo-spec`, `reports`, `build`, `.gradle`,
   `deploy/secrets` skipped): **0** High/Critical. Trivy found no Gradle lockfile, so dependencies
   are covered by the image scan of the jars, not by `fs`.
@@ -156,7 +173,9 @@ and `paketobuildpacks/ubuntu-noble-run-tiny:0.0.177@sha256:fecac62195ef25b09fc71
   -97047, fixed in 0.64.0; `ca-certificates/helper`: Go stdlib 1.27.4, CVE-2026-97044/-97047/-97048/
   -97049/-97050/-97053, fixed in 1.27.5). They are not in our code and cannot be patched here.
   Proposal: bump the builder pin when Paketo releases helpers built with Go 1.27.5 and x/net 0.64.0,
-  and rescan; until then the Dockerfile image (0 High/Critical) is the one to use.
+  and rescan; until then the Dockerfile image (0 High/Critical) is the one to use. Wave 3 (ADR-0011):
+  builder 0.0.246 / run image 0.0.179 with the CA helper disabled; the `jvm-vendors` x/net finding
+  (1 High, 1 Medium) is still open upstream.
 
 ### GraalVM native image
 
