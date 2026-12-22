@@ -25,7 +25,7 @@ se toma con un bloqueo pesimista sobre la fila del evento.
 | Webhooks · Newman | 6/6 · 106/106 |
 | Pruebas propias · cobertura de líneas | 147 pruebas · 94,4 % (JaCoCo, umbral 85 %) |
 | Carrera propia (500 hilos virtuales) | exacta 50 / 25 / 425 |
-| OWASP ZAP · corrida en PostgreSQL 18 | pendientes de la fase Docker |
+| Fase Docker (`docs/docker-phase.md`) | suite completa 379/379 en PostgreSQL 18 (imágenes JVM y nativa) · ZAP 0 High, 0 Medium |
 <!-- metrics:end -->
 
 ## Inicio en 3 comandos
@@ -56,7 +56,7 @@ transaccional, así que ninguna llamada remota ocurre con el bloqueo tomado.
 
 ## Decisiones
 
-Registros MADR en [`docs/adr/`](docs/adr/) (0001–0007); los que se apartan de la ficha llevan
+Registros MADR en [`docs/adr/`](docs/adr/) (0001–0010); los que se apartan de la ficha llevan
 la marca `revisable-por-miguel`.
 
 ## Puertos
@@ -77,7 +77,8 @@ tiempo y cada error están en [`devlog/`](devlog/) y en el
 ## Limitaciones
 
 - Local-lite usa H2; el comportamiento propio de PostgreSQL 18 se verifica en la fase Docker.
-- Sin imagen OCI ni nativa todavía; ZAP pendiente.
+- Las imágenes (Dockerfile con Temurin JRE, Paketo JVM y nativa GraalVM) se construyen en local, sin
+  publicar (GHCR necesita un token). La nativa exporta trazas pero no métricas OTLP (ADR-0009).
 - Un evento muy disputado serializa sus reservas por diseño.
 
 ## Trabaja conmigo

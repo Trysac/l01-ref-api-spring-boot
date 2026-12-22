@@ -62,7 +62,25 @@ never hit (`memory.events` max 0), but a peak at 99 % leaves no room for a heavi
 **`mem_limit: 1g` with `MaxRAMPercentage=50`** (Dockerfile and compose.yaml). The heap is the same
 order as before, and the measured peak leaves about 105 MiB (10 %) free. Other figures for the
 1 GiB run: PostgreSQL 124.5 MiB, Jaeger 71 MiB, system RAM peak 81.1 % (other repos' stacks were
-running). Not tried: capping malloc arenas (`MALLOC_ARENA_MAX`), which may lower native memory.
+running).
+
+**`MALLOC_ARENA_MAX=2` (2026-12-21, not adopted).** Same protocol (full profile with Jaeger and
+OTLP, fresh database, image `aforo-l01:docker-phase`, both runs back to back under the lock), plus
+a latency probe after each run (`bench/k6-openapi.js`: 300 req/s on `GET /openapi.json` for 30 s,
+twice, k6 on the compose network):
+
+| Run | Result | Wall time (contract layer) | API `memory.peak` | API after run | k6 p50 / p95 / p99 (two runs) |
+|---|---|---|---|---|---|
+| default glibc arenas | 379/379 | 465 s (412.9 s) | **921 MiB** | 904 MiB | 1.10 / 1.64 / 1.94 ms; 1.10 / 1.63 / 1.88 ms |
+| `MALLOC_ARENA_MAX=2` | 379/379 | 463 s (411.6 s) | **946 MiB** | 829 MiB | 1.13 / 1.65 / 1.96 ms; 1.11 / 1.61 / 1.89 ms |
+
+`memory.events` max 0 and oom_kill 0 in both; k6 9,000 requests per run, 100 % 200, no drops.
+Capping the arenas lowered the memory held after the run (-75 MiB) but not the peak, which is what
+the limit has to cover, and throughput and latency did not change. The JVM in a 1 GiB container
+picks SerialGC by ergonomics (below the server-class threshold), so the 512 MiB heap is fully
+committed under load and native memory is about 400 MiB; the arenas are not the driver. Kept: the
+1 GiB limit, no `MALLOC_ARENA_MAX` (ADR-0010). Baseline evidence:
+`evidence/2026-12-21/conformance-L01-jvm-postgres.json` (and `-jvm-arena2-postgres.json`).
 
 ## D6: lock contention on PostgreSQL
 
@@ -77,7 +95,11 @@ behind `FOR UPDATE` on the same event in the race layer); at most 20 active and 
 `make image` builds the boot jar on the host and packages it (layers unpacked, Temurin 25 JRE,
 user 10001, read-only root filesystem in compose). Building inside the container was dropped
 (E013). Measured: `aforo-l01:docker-phase` 591 MB (`docker image inspect`); rebuild 26 s with a warm
-cache.
+cache. Since 2026-12-21 (ADR-0010) the build also runs a training start that writes a JDK 25 AOT
+cache (`app.aot`, 143 MiB) and the image starts with `-XX:AOTCache=app.aot -jar app.jar`: 774 MB,
+build 48 s, ready in 7.5-8.3 s instead of 13.4-16.6 s, full suite 379/379 on PostgreSQL with a
+`memory.peak` of 949 MiB (921 MiB before). The Trivy figures below are for the 591 MB image; the
+AOT change adds only the cache file and the same jars (not rescanned).
 
 Trivy 0.77.0 (`aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36`):
 
@@ -128,12 +150,15 @@ OCI image **554 MB** (`docker image inspect`).
 
 | Image | Size | Ready on `/readyz` (3 runs) | Spring `Started` | Memory after start |
 |---|---|---|---|---|
-| Dockerfile (Temurin JRE) | 591 MB | not measured with this script | | |
+| Dockerfile (Temurin JRE), JarLauncher | 591 MB | 14.8 / 13.4 / 14.7 s; 16.6 / 15.0 / 14.9 s (2026-12-21) | 11.9-14.5 s | 360-407 MiB |
+| Dockerfile with JDK AOT cache (ADR-0010, current) | 774 MB | 8.3 / 7.5 / 7.8 s (2026-12-21) | 6.0-6.3 s | 309-319 MiB |
 | Paketo JVM (Liberica JRE) | 794 MB | 16.8 / 17.0 / 17.1 s | 13.8-14.1 s | 339-353 MiB |
 | Paketo native | 554 MB | 1.35 / 1.37 / 1.39 s | 0.60-0.66 s | 117-118 MiB |
 
 (`docker run -m 1g`, production mode with H2, wall time from `docker run` to the first 200; the
-laptop was shared with other stacks.)
+laptop was shared with other stacks. The Paketo rows are from 2026-12-17; on 2026-12-21, in the same
+session as the Dockerfile row, the native image measured 2.12 / 1.35 / 1.33 s, Spring `Started`
+0.67-1.08 s, 111-119 MiB.)
 
 - Conformance against the native container in test mode (H2 in memory, fast profile, under the
   lock): **273/273** (acceptance 63, security 148, webhooks 6, race 5, contract 51) in 58 s; container

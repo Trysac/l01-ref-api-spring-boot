@@ -84,3 +84,14 @@
   rebooted uncleanly while `./gradlew processAot -Paforo.native=true` ran (no image build, no
   container of this repo running, nothing committed yet). After the restart: working tree clean,
   no lock left, no container of this repo; resumed from the same step.
+- Native OTLP: `processAot` showed no OTLP span exporter bean (Boot's conditions are frozen at AOT
+  time). ADR-0009: `OtlpSpanExport` always registers the exporter and reads the endpoint at start
+  (E022). The Paketo image does not set `SERVER_ADDRESS` (E023, `compose.native.yaml`).
+- Native image on PostgreSQL 18, full profile: 379/379 in 472 s, peak 517 MiB, Jaeger traces.
+- `MALLOC_ARENA_MAX=2`: 379/379, peak 946 MiB vs 921 MiB baseline, same latency; not adopted.
+- JDK 25 AOT cache in the Dockerfile image (ADR-0010): ready 7.5-8.3 s vs 13.4-16.6 s, 379/379,
+  peak 949 MiB, k6 p99 1.63-1.67 ms vs 1.88-1.94 ms; image 774 MB. Adopted.
+- Devcontainer built with the devcontainer CLI: first `up` failed on git `safe.directory` (E024);
+  python feature `os-provided` (build 294 s -> 127 s). Tools and unit tests checked inside.
+- README no longer says the Docker phase, OCI and native images are pending.
+- Lock waits: the conformance lock was held by other repos for long stretches (one holder ~67 min).

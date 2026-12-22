@@ -1,6 +1,7 @@
 # ADR-0003: JVM first; GraalVM native image measured in the Docker phase
 
 - Status: accepted
+- Amended by: ADR-0010 (JDK AOT cache in the JVM image)
 - Date: 2026-11-20
 - Tags: revisable-por-miguel
 

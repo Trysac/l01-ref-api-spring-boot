@@ -25,7 +25,7 @@ pessimistic lock on the event row.
 | Webhooks · Newman | 6/6 · 106/106 |
 | Own tests · line coverage | 147 tests · 94.4 % (JaCoCo, gate 85 %) |
 | In-repo race (500 virtual threads) | exact 50 / 25 / 425 |
-| OWASP ZAP · PostgreSQL 18 run | pending the Docker phase |
+| Docker phase (`docs/docker-phase.md`) | full suite 379/379 on PostgreSQL 18 (JVM and native images) · ZAP 0 High, 0 Medium |
 <!-- metrics:end -->
 
 ## Start in 3 commands
@@ -72,7 +72,9 @@ outbox, so no remote call happens while the lock is held.
 [`docs/adr/`](docs/adr/): pessimistic lock (0001), hand-written controllers validated against
 the contract (0002), JVM first and native later (0003), versions and local-lite (0004),
 servlet filters instead of Spring Security for the contract's error precedence (0005),
-idempotency and outbox (0006), own problem writer and derived counters (0007).
+idempotency and outbox (0006), own problem writer and derived counters (0007), operations
+hardening (0008), OTLP span export decided at run time (0009), JDK AOT cache in the JVM image
+(0010).
 
 ## Ports
 
@@ -93,7 +95,8 @@ writer and reviewer agents. As the R1 pilot it filed 18 spec issues on `r1-aforo
 
 - Local-lite runs on H2; PostgreSQL 18 behavior (`SKIP LOCKED`, partial unique index, `jsonb`)
   is verified in the Docker phase ([`odd/tasks/docker-phase.md`](odd/tasks/docker-phase.md)).
-- No OCI or native image yet (Docker phase D3); ZAP pending (D4).
+- Images (Dockerfile on Temurin JRE, Paketo JVM, GraalVM native) are built locally, not published
+  (GHCR needs a token). The native image exports traces but not OTLP metrics (ADR-0009).
 - One hot event serializes its bookings by design.
 
 ## Work with me
