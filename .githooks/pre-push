@@ -1,3 +1,4 @@
 #!/bin/sh
 # Local gate (protocol 3.4): make ci, skipped only when it already validated this code.
-exec python scripts/prepush.py
+# Linux may only have python3; on Windows python3 may be a stub, so python goes first.
+exec "$(command -v python || command -v python3)" scripts/prepush.py

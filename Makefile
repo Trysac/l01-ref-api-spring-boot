@@ -5,7 +5,7 @@ export JAVA_HOME ?= $(HOME)/.jdks/corretto-25.0.3
 # `sh ./gradlew`, not `./gradlew`: GNU make on Windows runs recipes without shell metacharacters
 # directly (no shell), and cmd.exe cannot start `./gradlew` (E026). `sh` works on Linux too.
 GRADLE := sh ./gradlew --no-daemon --max-workers=2
-PY ?= python
+PY ?= $(or $(shell command -v python 2>/dev/null),python3)
 SPEC_TAG ?= v2.0.0
 # A sibling checkout when present, otherwise the GitHub repository.
 SPEC_REPO ?= $(if $(wildcard ../r1-aforo-spec/.git),../r1-aforo-spec,https://github.com/Trysac/r1-aforo-spec.git)
