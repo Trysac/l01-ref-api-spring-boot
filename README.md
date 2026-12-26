@@ -3,9 +3,9 @@
 [Español](README.es.md) · [Contract (r1-aforo-spec 2.0.0)](https://github.com/Trysac/r1-aforo-spec) ·
 [Decisions](docs/adr/) · [Development report](docs/development-report.md)
 
-> **Related repositories.** The contract and its conformance suite live in [r1-aforo-spec](https://github.com/Trysac/r1-aforo-spec),
-> which lists the other Aforo implementations. Those repositories are pending publication: links to
-> them may return 404 until they are public.
+> **The contract is not public yet.** It lives with its conformance suite in `r1-aforo-spec`, a private
+> repository for now: links to it return 404, and the commands that download it (`make setup`, the conformance
+> profiles) only work for its owner. The results below come from local runs, with their evidence in this repository.
 
 The **pilot implementation** of Aforo, a capacity-booking API (talks, workshops, rooms,
 classes) that ten R1 implementations build from one contract. Java 25, Spring Boot 4.2,
