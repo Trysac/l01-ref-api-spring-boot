@@ -10,13 +10,27 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 public class AforoApplication {
 
     /**
-     * Starts the application.
+     * Starts the application, or with {@code migrate} applies the database migrations and exits 0
+     * without opening the port (a failed migration exits 1). Used by a deployment's migration job.
      *
      * @param args command line arguments
      */
     public static void main(String[] args) {
+        exitAfterMigrations(args);
         enableOtlpExport(System.getenv("OTEL_EXPORTER_OTLP_ENDPOINT"));
         SpringApplication.run(AforoApplication.class, args);
+    }
+
+    /**
+     * Flyway runs while the context is created; Spring's own exit on refresh stops the process
+     * before the web server and the schedulers start (the image's AOT training uses the same exit).
+     *
+     * @param args command line arguments
+     */
+    static void exitAfterMigrations(String[] args) {
+        if (args.length > 0 && "migrate".equals(args[0])) {
+            System.setProperty("spring.context.exit", "onRefresh");
+        }
     }
 
     /**

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0] — 2026-12-27
+
+### Added
+- `migrate` command: `java -jar app.jar migrate` (or `migrate` as the container argument) applies the
+  Flyway migrations and exits 0 without opening the port, for a deployment's migration job. Before, the
+  argument was ignored and the job started the server and never ended.
+
 ## [1.1.0] — 2026-11-21
 
 Follows the Aforo contract 2.0.0 (`r1-aforo-spec` tag `v2.0.0`, issue #3: uniform invitations,

@@ -11,7 +11,7 @@ class AforoApplicationTest {
 
     private static final List<String> PROPERTIES = List.of("management.tracing.export.enabled",
             "management.otlp.metrics.export.enabled", "management.otlp.metrics.export.url",
-            "management.opentelemetry.tracing.export.otlp.endpoint");
+            "management.opentelemetry.tracing.export.otlp.endpoint", "spring.context.exit");
 
     @AfterEach
     void clear() {
@@ -33,5 +33,14 @@ class AforoApplicationTest {
         assertThat(System.getProperty("management.opentelemetry.tracing.export.otlp.endpoint")).isNull();
         assertThat(System.getProperty("management.otlp.metrics.export.enabled")).isEqualTo("true");
         assertThat(System.getProperty("management.otlp.metrics.export.url")).isEqualTo("http://collector:4318/v1/metrics");
+    }
+
+    @Test
+    void onlyTheMigrateCommandExitsAfterTheMigrations() {
+        AforoApplication.exitAfterMigrations(new String[0]);
+        AforoApplication.exitAfterMigrations(new String[] {"--server.port=0"});
+        assertThat(System.getProperty("spring.context.exit")).isNull();
+        AforoApplication.exitAfterMigrations(new String[] {"migrate"});
+        assertThat(System.getProperty("spring.context.exit")).isEqualTo("onRefresh");
     }
 }
