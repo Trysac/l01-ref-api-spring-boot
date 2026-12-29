@@ -11,7 +11,7 @@ val nativeImage = providers.gradleProperty("aforo.native").map { it == "true" }.
 if (nativeImage) apply(plugin = "org.graalvm.buildtools.native")
 
 group = "dev.aforo"
-version = "1.1.0"
+version = "1.2.1"
 
 java {
     toolchain {

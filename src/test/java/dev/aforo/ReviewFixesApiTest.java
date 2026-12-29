@@ -122,6 +122,6 @@ class ReviewFixesApiTest extends ApiTestSupport {
         JsonNode checks = get("/readyz", null).json().path("checks");
         assertThat(checks.path("migrations").asText()).isEqualTo("ok");
         assertThat(checks.path("schemaVersion").asText()).isEqualTo("5");
-        assertThat(checks.path("version").asText()).isEqualTo("1.1.0");
+        assertThat(checks.path("version").asText()).isEqualTo("1.2.1");
     }
 }
