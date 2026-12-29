@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- `migrate` refuses an in-memory H2 database (the default URL) and exits 1 with a message: it used to
+  report success after migrating a schema that was lost on exit, so a migration job without
+  `SPRING_DATASOURCE_URL` let the deployment go on against an unmigrated database.
+
 ## [1.2.0] — 2026-12-27
 
 ### Added
